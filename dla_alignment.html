@@ -1,0 +1,1355 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DLA R&D Alignment Explorer — FY26</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Crimson+Pro:wght@400;600;700&family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --navy:    #0D1B2A;
+  --navy2:   #1A2E42;
+  --steel:   #1C4E6E;
+  --steelLt: #2E7DAA;
+  --amber:   #C47A00;
+  --amberLt: #F4A523;
+  --bg:      #F7F5F0;
+  --bg2:     #FFFFFF;
+  --border:  #D4CFC6;
+  --borderDk:#B0A898;
+  --text:    #1A1612;
+  --text2:   #3D3530;
+  --text3:   #7A706A;
+  --epsBlue: #D1E4F5;
+  --epsDot:  #1C5480;
+  --sbirGrn: #D1EBCE;
+  --sbirDot: #2A6B2A;
+  --bothTeal:#A8D8D8;
+  --actAmb:  #FEF0CC;
+  --actDot:  #C47A00;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{font-size:16px;scroll-behavior:smooth}
+body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;line-height:1.6}
+h1,h2,h3,h4{font-family:'Crimson Pro',serif;font-weight:600;line-height:1.2}
+
+/* ── VIEWS ── */
+.view{display:none}
+.view.active{display:block}
+
+/* ── TOP BAR ── */
+#topbar{
+  position:sticky;top:0;z-index:100;
+  background:var(--navy);
+  padding:0 28px;
+  display:flex;align-items:center;gap:16px;
+  height:56px;
+  border-bottom:3px solid var(--amberLt);
+  box-shadow:0 2px 12px rgba(0,0,0,0.15);
+}
+#topbar h1{
+  font-family:'Crimson Pro',serif;
+  font-size:1.25rem;font-weight:700;
+  color:#fff;letter-spacing:0.01em;flex:1;
+}
+#topbar h1 span{color:var(--amberLt)}
+.btn-home{
+  display:flex;align-items:center;gap:7px;
+  background:rgba(255,255,255,0.08);
+  border:1px solid rgba(255,255,255,0.2);
+  color:#fff;font-family:'DM Sans',sans-serif;font-size:0.8rem;font-weight:500;
+  padding:7px 14px;border-radius:6px;cursor:pointer;
+  transition:background 0.15s,border-color 0.15s;
+  text-decoration:none;white-space:nowrap;
+}
+.btn-home:hover{background:rgba(255,255,255,0.15);border-color:rgba(255,255,255,0.4)}
+.btn-home svg{width:14px;height:14px;flex-shrink:0}
+.crumb{
+  color:rgba(255,255,255,0.5);font-size:0.8rem;
+  display:flex;align-items:center;gap:6px;
+  max-width:60%;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;
+}
+.crumb span{color:rgba(255,255,255,0.85)}
+
+/* ── HOME VIEW ── */
+#view-home{padding:32px 28px 48px}
+.home-intro{margin-bottom:28px}
+.home-intro h2{font-size:1.75rem;color:var(--navy);margin-bottom:8px}
+.home-intro p{font-size:0.95rem;color:var(--text2);max-width:780px;line-height:1.65}
+
+/* Legend */
+.legend{
+  display:flex;flex-wrap:wrap;gap:20px;
+  background:var(--bg2);border:1px solid var(--border);
+  border-radius:10px;padding:14px 20px;
+  margin-bottom:24px;
+}
+.leg-item{display:flex;align-items:center;gap:8px;font-size:0.82rem;color:var(--text2)}
+.leg-swatch{width:32px;height:20px;border-radius:4px;border:1px solid var(--borderDk);flex-shrink:0;display:flex;align-items:center;justify-content:center;gap:3px}
+.leg-circle{width:10px;height:10px;border-radius:50%;background:var(--epsDot);flex-shrink:0}
+.leg-square{width:10px;height:10px;border-radius:2px;background:var(--sbirDot);flex-shrink:0}
+.leg-diamond{
+  width:10px;height:10px;background:var(--actDot);flex-shrink:0;
+  clip-path:polygon(50% 0%,100% 50%,50% 100%,0% 50%);
+}
+.leg-label{font-weight:500}
+
+/* Matrix */
+.matrix-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
+.matrix{
+  border-collapse:collapse;
+  min-width:900px;
+  width:100%;
+  border:1px solid var(--borderDk);
+  border-radius:10px;
+  overflow:hidden;
+}
+.matrix th{
+  font-family:'DM Sans',sans-serif;
+  font-size:0.78rem;font-weight:600;
+  text-transform:uppercase;letter-spacing:0.05em;
+  padding:11px 10px;text-align:center;
+  background:var(--navy);color:#fff;
+  border-right:1px solid rgba(255,255,255,0.1);
+}
+.matrix th.corner{text-align:left;padding-left:16px}
+.matrix th.msc-hdr{
+  cursor:pointer;transition:background 0.15s;
+  line-height:1.3;
+}
+.matrix th.msc-hdr:hover{background:var(--steel)}
+.matrix td{
+  border-right:1px solid var(--border);
+  border-bottom:1px solid var(--border);
+  padding:0;
+}
+.eps-label-cell{
+  padding:9px 12px 9px 10px;
+  background:var(--bg2);
+  cursor:pointer;
+  transition:background 0.15s;
+  min-width:200px;
+}
+.eps-label-cell:hover{background:#EAE7E0}
+.eps-num{
+  display:inline-block;
+  width:22px;height:22px;line-height:22px;
+  text-align:center;border-radius:4px;
+  font-size:0.72rem;font-weight:600;
+  background:var(--navy);color:#fff;
+  margin-right:8px;flex-shrink:0;vertical-align:middle;
+}
+.eps-name{
+  font-size:0.85rem;font-weight:500;color:var(--text);
+  vertical-align:middle;line-height:1.3;
+}
+.eps-sbir-tag{
+  display:block;font-size:0.7rem;color:var(--steelLt);
+  margin-top:2px;padding-left:30px;font-style:italic;
+}
+.matrix tr:nth-child(even) .eps-label-cell{background:#FAFAF8}
+.matrix tr:nth-child(even) .eps-label-cell:hover{background:#EEEAE2}
+
+/* Data cells */
+.data-cell{
+  width:120px;min-width:90px;
+  text-align:center;vertical-align:middle;
+  cursor:pointer;
+  transition:filter 0.12s,box-shadow 0.12s;
+  position:relative;
+}
+.data-cell:hover{filter:brightness(0.92);box-shadow:inset 0 0 0 2px var(--navy2)}
+.data-cell:hover::after{
+  content:'Click for details';
+  position:absolute;bottom:2px;left:50%;transform:translateX(-50%);
+  font-size:0.58rem;color:var(--text3);white-space:nowrap;
+  pointer-events:none;
+}
+.cell-inner{
+  display:flex;align-items:center;justify-content:center;
+  gap:5px;padding:10px 6px;min-height:42px;
+}
+.cell-circle{width:12px;height:12px;border-radius:50%;background:var(--epsDot);flex-shrink:0}
+.cell-square{width:12px;height:12px;border-radius:2px;background:var(--sbirDot);flex-shrink:0}
+.cell-diamond{
+  width:12px;height:12px;background:var(--actDot);flex-shrink:0;
+  clip-path:polygon(50% 0%,100% 50%,50% 100%,0% 50%);
+}
+.cell-empty{color:var(--text3);font-size:0.65rem;opacity:0.4}
+
+/* Cell backgrounds */
+.bg-both{background:var(--bothTeal)}
+.bg-eps{background:var(--epsBlue)}
+.bg-sbir{background:var(--sbirGrn)}
+.bg-act{background:var(--actAmb)}
+.bg-none-even{background:#FAFAF8}
+.bg-none-odd{background:#fff}
+
+/* ── DETAIL VIEW ── */
+#view-detail{padding:32px 28px 64px;max-width:1100px}
+.detail-header{margin-bottom:28px}
+.detail-header .context-tag{
+  display:inline-block;
+  font-size:0.72rem;font-weight:600;text-transform:uppercase;letter-spacing:0.08em;
+  color:var(--steelLt);margin-bottom:8px;
+}
+.detail-header h2{font-size:1.9rem;color:var(--navy);margin-bottom:4px}
+.detail-header .subtitle{font-size:1rem;color:var(--text2)}
+
+.detail-grid{display:grid;grid-template-columns:1fr;gap:24px}
+
+/* Section cards */
+.sec-card{
+  background:var(--bg2);
+  border:1px solid var(--border);
+  border-radius:12px;
+  overflow:hidden;
+}
+.sec-card-header{
+  display:flex;align-items:center;gap:12px;
+  padding:16px 22px;
+  border-bottom:1px solid var(--border);
+  background:#F9F8F5;
+}
+.sec-card-header h3{font-size:1.1rem;color:var(--navy)}
+.sec-badge{
+  font-size:0.7rem;font-weight:600;
+  padding:3px 10px;border-radius:20px;
+  font-family:'DM Sans',sans-serif;
+}
+.badge-eps{background:var(--epsBlue);color:var(--epsDot)}
+.badge-sbir{background:var(--sbirGrn);color:var(--sbirDot)}
+.badge-active{background:var(--actAmb);color:var(--actDot)}
+.badge-none{background:#EEE;color:#888}
+.sec-card-body{padding:20px 22px}
+
+/* EPS detail */
+.eps-desc{font-size:0.95rem;color:var(--text);line-height:1.7;margin-bottom:16px}
+.sub-problems h4{font-size:0.85rem;font-weight:600;text-transform:uppercase;letter-spacing:0.06em;color:var(--text3);margin-bottom:12px}
+.sub-problem-item{
+  display:flex;gap:12px;
+  padding:10px 0;
+  border-bottom:1px solid var(--border);
+}
+.sub-problem-item:last-child{border-bottom:none}
+.sp-num{
+  font-family:'DM Mono',monospace;font-size:0.72rem;
+  color:var(--steelLt);font-weight:500;
+  min-width:36px;padding-top:2px;
+}
+.sp-text{font-size:0.88rem;color:var(--text2);line-height:1.55}
+.sp-name{font-weight:600;color:var(--text);display:block;margin-bottom:2px}
+
+/* SBIR and Project items */
+.item-list{display:flex;flex-direction:column;gap:16px}
+.item-card{
+  border:1px solid var(--border);border-radius:8px;
+  overflow:hidden;
+}
+.item-card-head{
+  display:flex;align-items:flex-start;gap:12px;
+  padding:12px 16px;
+  background:#FAFAF8;
+  border-bottom:1px solid var(--border);
+  cursor:pointer;
+}
+.item-card-head:hover{background:#F0EDE6}
+.item-id{
+  font-family:'DM Mono',monospace;font-size:0.7rem;font-weight:500;
+  background:var(--navy);color:#fff;
+  padding:2px 7px;border-radius:4px;white-space:nowrap;flex-shrink:0;margin-top:2px;
+}
+.item-title{font-size:0.92rem;font-weight:600;color:var(--navy);line-height:1.35;flex:1}
+.expand-arrow{
+  font-size:0.7rem;color:var(--text3);flex-shrink:0;margin-top:4px;
+  transition:transform 0.2s;
+}
+.item-card.expanded .expand-arrow{transform:rotate(180deg)}
+.item-body{
+  display:none;padding:14px 16px;
+  font-size:0.88rem;color:var(--text2);line-height:1.65;
+}
+.item-card.expanded .item-body{display:block}
+.item-meta{
+  margin-top:10px;display:flex;flex-wrap:wrap;gap:8px;
+}
+.meta-tag{
+  font-size:0.72rem;padding:2px 9px;border-radius:12px;
+  background:var(--bg);border:1px solid var(--border);
+  color:var(--text3);
+}
+.meta-tag b{color:var(--text2)}
+
+.empty-msg{
+  padding:24px;text-align:center;
+  font-size:0.88rem;color:var(--text3);
+  font-style:italic;
+}
+
+/* MSC detail */
+.msc-overview{
+  display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));
+  gap:16px;margin-bottom:28px;
+}
+.msc-stat-card{
+  background:var(--bg2);border:1px solid var(--border);border-radius:10px;
+  padding:16px 18px;
+}
+.msc-stat-card h3{font-size:0.78rem;font-weight:600;text-transform:uppercase;letter-spacing:0.06em;color:var(--text3);margin-bottom:4px}
+.msc-stat-card .stat-val{font-size:1.5rem;font-weight:700;font-family:'Crimson Pro',serif;color:var(--navy)}
+.msc-stat-card .stat-label{font-size:0.82rem;color:var(--text2)}
+
+/* Scrollable source tables */
+.source-section{margin-top:8px}
+.source-section h4{
+  font-size:0.82rem;font-weight:600;text-transform:uppercase;
+  letter-spacing:0.07em;color:var(--text3);
+  margin-bottom:10px;padding-bottom:6px;
+  border-bottom:2px solid var(--amberLt);
+}
+
+/* Responsive */
+@media(max-width:700px){
+  #view-home{padding:20px 14px 40px}
+  #view-detail{padding:20px 14px 40px}
+  #topbar{padding:0 14px}
+  #topbar h1{font-size:1rem}
+}
+
+/* Print hint */
+.print-note{
+  margin-top:32px;padding:12px 18px;
+  background:var(--bg2);border:1px solid var(--border);
+  border-radius:8px;font-size:0.78rem;color:var(--text3);
+}
+</style>
+</head>
+<body>
+
+<!-- TOP BAR -->
+<div id="topbar">
+  <h1>DLA R&amp;D Alignment Explorer <span>FY26</span></h1>
+  <div class="crumb" id="breadcrumb"></div>
+  <button class="btn-home" onclick="goHome()">
+    <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2">
+      <path d="M2 7l6-5 6 5v7H10v-4H6v4H2z"/>
+    </svg>
+    Home
+  </button>
+</div>
+
+<!-- HOME VIEW -->
+<div id="view-home" class="view active">
+  <div class="home-intro">
+    <h2>MSC × Enterprise Problem Statement × SBIR &amp; Active R&amp;D Alignment</h2>
+    <p>This matrix maps DLA's six Major Subordinate Commands against the 16 Enterprise Problem Statements (EPS) identified in the FY25 R&amp;D Gap Analysis, layered with FY26 Release 2 SBIR/STTR topics and active R&amp;D projects. Click any cell to see verbatim data. Click an EPS row label or MSC column header to see all coverage for that dimension.</p>
+  </div>
+
+  <div class="legend">
+    <div class="leg-item">
+      <div class="leg-swatch" style="background:var(--epsBlue)"><div class="leg-circle"></div></div>
+      <span><span class="leg-label">●&nbsp;EPS Use Cases</span> documented for this MSC in Gap Analysis</span>
+    </div>
+    <div class="leg-item">
+      <div class="leg-swatch" style="background:var(--sbirGrn)"><div class="leg-square"></div></div>
+      <span><span class="leg-label">■&nbsp;SBIR Topic</span> targets this MSC / EPS intersection</span>
+    </div>
+    <div class="leg-item">
+      <div class="leg-swatch" style="background:var(--actAmb)"><div class="leg-diamond"></div></div>
+      <span><span class="leg-label">◆&nbsp;Active R&amp;D Project</span> at this intersection</span>
+    </div>
+    <div class="leg-item">
+      <div class="leg-swatch" style="background:var(--bothTeal)"><div class="leg-circle"></div><div class="leg-square"></div></div>
+      <span><span class="leg-label">Teal</span> = EPS documented + SBIR coverage</span>
+    </div>
+  </div>
+
+  <div class="matrix-wrap">
+    <table class="matrix" id="matrix-table">
+      <thead id="matrix-thead"></thead>
+      <tbody id="matrix-tbody"></tbody>
+    </table>
+  </div>
+  <div class="print-note">
+    Toffler Associates · Prepared for DLA J68 · April 2026 · Source documents: FY26 SBIR BAA Release 2; FY25 R&amp;D Gap Analysis Final Deliverable; FY26 Active Projects Master List.
+  </div>
+</div>
+
+<!-- DETAIL VIEW -->
+<div id="view-detail" class="view">
+  <div class="detail-header" id="detail-header"></div>
+  <div class="detail-grid" id="detail-grid"></div>
+</div>
+
+<script>
+// ═══════════════════════════════════════════════
+// DATA
+// ═══════════════════════════════════════════════
+
+const MSC = [
+  { key:"AVI",  label:"Aviation",          abbr:"AVI",
+    desc:"Manages the DoD supply chain for aviation weapons systems repair parts, flight safety equipment, maps, consumable hardware, environmental products and industrial plant equipment. Headquartered in Richmond, VA." },
+  { key:"LM",   label:"Land & Maritime",   abbr:"L&M",
+    desc:"Manages the DoD supply chain for ground-based and maritime weapons systems repair parts, consumable hardware, small arms parts, and fluid-handling systems. Headquartered in Columbus, OH." },
+  { key:"TS",   label:"Troop Support",     abbr:"TS",
+    desc:"Manages the DoD global supply chains for food, clothing and textiles, construction materials, and medical supplies, including pharmaceuticals. Headquartered in Philadelphia, PA." },
+  { key:"EN",   label:"Energy",            abbr:"EN",
+    desc:"Provides fuel for aircraft, ships, the U.S. space program, and installations worldwide. Manages petroleum products, natural gas, and aerospace propellants, and supports alternative/renewable energy initiatives." },
+  { key:"DIST", label:"Distribution",      abbr:"DIST",
+    desc:"Provides DoD storage and distribution solutions, transportation planning and management, and logistics planning for contingency operations. Operates a global network of distribution centers. Headquartered in New Cumberland, PA." },
+  { key:"DISP", label:"Disposition",       abbr:"DISP",
+    desc:"Disposes of excess DoD property by reutilization, transfer, and demilitarization; conducts environmental disposal and reuse. Headquartered in Battle Creek, MI." },
+];
+
+const EPS = [
+  { num:1, name:"Supply & Demand Planning",
+    desc:"DLA's ability to meet evolving warfighter demands is at risk due to insufficient forecasting and synchronization of supply and demand.",
+    subs:[
+      {id:"1.1",name:"Demand Data",text:"Requisition data and customer orders are not collected in real time, in a structured, or in a complete manner, limiting DLA's ability to assess demand risk, anticipate disruptions, and make proactive sourcing decisions."},
+      {id:"1.2",name:"Supply Data",text:"Vendor capacity capability data, production and acquisition lead time data, and data quality are not sufficiently accurate or timely, limiting DLA's ability to assess supply risk, anticipate disruptions, make proactive sourcing decisions, and meet surge requirements."},
+      {id:"1.3",name:"Inventory & Asset Visibility",text:"Inventory on hand and in transit is not accurate for central planners in real-time, resulting in DLA having delayed decisions, duplicated orders, and reduced confidence in supply chain responsiveness. (Problem Statements 3 & 12)"},
+      {id:"1.4",name:"Data Synthesis",text:"The volume and variety of supply and demand data across systems make it difficult to consolidate and analyze information quickly, slowing supply chain decision-making and reducing DLA's operational insight."},
+    ],
+    epsMscs:[1,1,1,0,0,0], sbirMscs:[1,1,1,0,0,0], actMscs:[0,0,1,0,1,0],
+    sbirIds:["NV009a","NV009b","NV010"] },
+  { num:2, name:"Vendor Risk & Obsolescence",
+    desc:"DLA faces a reduced ability to sustain the readiness of critical systems due to recurring obsolescence issues and reactive vendor management.",
+    subs:[
+      {id:"2.1",name:"Vendor Source Dependency",text:"DLA has single or zero-source domestic suppliers, creating critical bottlenecks for the organization if specific suppliers become unavailable, and increasing the potential for resellers to drive up costs."},
+      {id:"2.2",name:"Raw Materials Access",text:"DLA has limited visibility into technical data related to materials sourced, processed, or refined in countries that are economic or strategic competitors, creating hidden points of control in the DLA supply chains."},
+      {id:"2.3",name:"Advanced Manufacturing Capabilities",text:"Many traditional vendors lack the capital or incentive to adopt and support modern supply chain tools (real-time tracking, digital quality assurance, automation, additive manufacturing, or AI-enabled processes), limiting DLA's ability to enhance supply chain visibility, responsiveness, and technological advancement."},
+      {id:"2.4",name:"Substitution & Qualification Barriers",text:"Joint innovation and standardization in areas such as additive manufacturing are hampered by an inability to share technical data efficiently due to a lack of infrastructure or TDPs. Certifications like JCP and EJCP limit the number of vendors that can partner with DLA."},
+      {id:"2.5",name:"Manufacturing Workforce",text:"Critical manufacturing skills (e.g., machining, casting, and manual assembly) are concentrated in an aging workforce, with limited pipelines or apprenticeships to ensure continuity."},
+    ],
+    epsMscs:[1,1,1,1,0,0], sbirMscs:[1,1,0,0,0,0], actMscs:[1,1,1,1,0,1],
+    sbirIds:["NV001","NV002","NV003","NV008"] },
+  { num:3, name:"Audit & Inventory Management",
+    desc:"DLA has not been able to pass its annual audit due to insufficient inventory management and audit capabilities.",
+    subs:[
+      {id:"3.1",name:"Warehouse Inventory",text:"Inventory processes that manage, count, and move inventory in the warehouse impact DLA's ability to continuously assess its inventory levels."},
+      {id:"3.2",name:"Asset Visibility",text:"DLA loses resources and data, impacting decision-making because it lacks situational awareness of asset movement through the DoW supply chain. (Problem Statement 12)"},
+      {id:"3.3",name:"Financial Reporting",text:"Financial reporting is hindered by fragmented systems, manual data transfers, outdated documentation, and inconsistent account reconciliation, collectively delaying audits and reducing accuracy in financial oversight."},
+    ],
+    epsMscs:[0,0,1,1,1,1], sbirMscs:[0,0,0,0,0,0], actMscs:[0,0,0,0,1,0],
+    sbirIds:[] },
+  { num:4, name:"Enterprise IT Planning",
+    desc:"Redundant and uncoordinated IT and technology acquisitions waste resources due to a lack of enterprise-wide coordination for interoperability.",
+    subs:[
+      {id:"4.1",name:"IT Demand Visibility",text:"DLA lacks an enterprise inventory of customer IT-related needs, resulting in duplication of R&D projects and acquisitions, and delayed capability implementation."},
+      {id:"4.2",name:"IT Software Visibility",text:"IT program/product managers and users frequently overlook available assets, creating further duplication and wasted resources for DLA."},
+      {id:"4.3",name:"Approval Workflows",text:"Approval workflows for IT planning vary across offices, requirements, and acquisition decisions. They are separate from project demands, limiting DLA's ability to coordinate investments, enforce governance, and execute a unified technology strategy."},
+      {id:"4.4",name:"Sustainment Planning",text:"IT capabilities are frequently tested and deployed without a long-term plan for sustainment, including plans for funding, training, cybersecurity, licensing, and software updates, leading to stranded and abandoned resources for DLA."},
+      {id:"4.5",name:"Capability Implementation",text:"IT capabilities are frequently deployed without adequate communication, workforce training, and change management, resulting in limited adoption and workflow inconsistencies across DLA."},
+    ],
+    epsMscs:[1,0,1,1,0,0], sbirMscs:[1,0,1,1,0,0], actMscs:[1,1,0,0,0,0],
+    sbirIds:["NV004","NV005","NV006","NV007"] },
+  { num:5, name:"Turnover & Upskilling",
+    desc:"DLA's rapid workforce turnover erodes institutional knowledge, widens talent gaps, and strains training resources.",
+    subs:[
+      {id:"5.1",name:"Training Methods",text:"Training processes are resource-intensive and dependent, limiting DLA's ability to efficiently train large volumes of new hires or support frequent internal transfers at scale."},
+      {id:"5.2",name:"Knowledge Silos",text:"A small pool of subject matter experts is frequently diverted from primary duties to fill skill gaps, and DLA lacks a systematic approach to capture and transfer critical job knowledge, limiting workforce scalability and continuity."},
+      {id:"5.3",name:"Deprioritized Upskilling",text:"Employees often deprioritize training and upskilling due to competing tasks or a lack of trust or motivation in solutions, limiting DLA's ability to build a digitally capable workforce at scale."},
+    ],
+    epsMscs:[1,0,1,1,1,0], sbirMscs:[0,0,0,0,0,0], actMscs:[1,1,0,0,0,0],
+    sbirIds:[] },
+  { num:6, name:"Evolutionary Culture",
+    desc:"DLA's workforce cannot consistently integrate emerging solutions and respond to evolving mission needs due to delayed technology adoption practices.",
+    subs:[
+      {id:"6.1",name:"Talent Acquisition",text:"Talent pipelines prioritize technical qualifications but do not consistently assess soft skills, mission alignment, or adaptability, limiting DLA's ability to build a resilient workforce that can operate effectively in dynamic environments."},
+      {id:"6.2",name:"Cultural Onboarding",text:"Onboarding processes introduce new hires to systems and structures but lack emphasis on cultural expectations, innovation mindset, and behavioral norms."},
+      {id:"6.3",name:"Resistance to Change",text:"New solutions or process changes are often met with minimal buy-in or passive disengagement, slowing adoption across the enterprise and resulting in increased resource needs for DLA."},
+    ],
+    epsMscs:[0,0,1,0,0,0], sbirMscs:[0,0,0,0,0,0], actMscs:[0,0,0,0,0,0],
+    sbirIds:[] },
+  { num:7, name:"Manual Acquisition Process",
+    desc:"Mission-driven acquisition timelines are not consistently met due to capacity shortfalls across the acquisition workforce.",
+    subs:[
+      {id:"7.1",name:"Requirements Development",text:"Continuous creation of new requirements and policies create confusion, loss of knowledge, causing delays and limiting DLA's ability to initiate contracting actions promptly and maintain workflow visibility."},
+      {id:"7.2",name:"Solicitation Package Preparation",text:"Customers and Service personnel manually prepare solicitation packages, delaying procurement timelines and increasing error rates, negatively impacting acquisition and readiness efforts."},
+      {id:"7.3",name:"Policy & Compliance Complexity",text:"Limited expertise in interpreting and applying policy hampers timely compliance, restricting DLA's ability to efficiently meet regulatory requirements and mitigate risk."},
+      {id:"7.4",name:"Post-Award Administration",text:"Post-award administration activities, such as contract modifications, monitoring, and project closeouts, often involve manual tasks that can cause delays or result in the loss or incorrect data."},
+    ],
+    epsMscs:[0,0,1,0,0,0], sbirMscs:[0,0,1,0,0,0], actMscs:[1,1,1,0,0,0],
+    sbirIds:["NV009b"] },
+  { num:8, name:"Manual Enterprise Support Tasks",
+    desc:"Enterprise support activities remain slow and resource-intensive due to legacy, labor-intensive business processes that hinder scale and responsiveness.",
+    subs:[
+      {id:"8.1",name:"Service Requests",text:"Service requests across functions like HR, IT, and finance are conducted manually, resulting in inconsistent data capture and tracking, limiting DLA's ability to monitor service quality and respond in real time."},
+      {id:"8.2",name:"Approval Chains",text:"Enterprise-wide approvals, such as travel and speaking approvals, are repeated tasks that require manual activities, diverting resources away from high-value add activities."},
+      {id:"8.3",name:"Industrial Maintenance",text:"Employees are hand-drawing designs for industrial maintenance centers, making the process time-consuming and difficult to automate."},
+    ],
+    epsMscs:[0,0,1,1,0,0], sbirMscs:[0,0,0,0,0,0], actMscs:[0,0,0,0,0,0],
+    sbirIds:[] },
+  { num:9, name:"Contracting Workflow Visibility",
+    desc:"DLA does not have a full picture of status, delays, and blockers from requirements definition to project closeout, resulting in increased resources and acquisition delays.",
+    subs:[
+      {id:"9.1",name:"Manual Acquisition Processes",text:"Reliance on manual acquisition processes leads to lack of or limited digital data, preventing DLA from tracking progress across the contracting lifecycle. (Problem Statement 7)"},
+      {id:"9.2",name:"End-to-End Visibility",text:"DLA does not have a full picture of status, delays, and blockers from requirements definition to project closeout, resulting in increased resources and acquisition delays."},
+      {id:"9.3",name:"Data Sharing",text:"DLA faces challenges in sharing contracting or acquisition-related information with internal and external stakeholders who need to understand the importance and impact of acquisitions, resulting in contracting backlogs, delayed acquisitions, and increased costs."},
+    ],
+    epsMscs:[0,0,1,0,0,0], sbirMscs:[0,0,0,0,0,0], actMscs:[0,0,0,0,0,0],
+    sbirIds:[] },
+  { num:10, name:"Critical Material Reclamation",
+    desc:"Policy clarity, defined responsibilities, and dedicated resources for critical material reclamation are not consistently established or coordinated, limiting DLA's ability to execute systematically, recover high-value materials, and ensure long-term availability.",
+    subs:[
+      {id:"10.1",name:"Authority & Resources",text:"Policy clarity, defined responsibilities, and dedicated resources for critical material reclamation are not consistently established or coordinated, limiting DLA's ability to execute systematically and recover high-value materials."},
+      {id:"10.2",name:"Front-Line Reclamation Activities",text:"DLA Disposition warehouse employees cannot consistently identify or divert reclaimable materials from warehouses, resulting in the loss of critical materials and potential revenue."},
+      {id:"10.3",name:"Data & Identification",text:"DLA Disposition cannot consistently and accurately identify data on assets' critical materials, hindering strategic readiness and investment opportunities."},
+    ],
+    epsMscs:[0,0,0,0,0,1], sbirMscs:[0,0,0,0,0,0], actMscs:[0,0,0,0,0,1],
+    sbirIds:[] },
+  { num:11, name:"Scalable Data Package Sharing",
+    desc:"DLA lacks standardized, scalable mechanisms to share technical data packages across the enterprise and with industry partners, limiting manufacturing competition and supply chain resilience.",
+    subs:[
+      {id:"11.1",name:"Data Standards",text:"Inconsistent data standards and formats across MSCs and the DIB create barriers to sharing technical data packages, limiting DLA's ability to qualify new suppliers and address DMSMS challenges."},
+      {id:"11.2",name:"TDP Management & Repositories",text:"Fragmented technical data package repositories and inconsistent management practices prevent DLA from efficiently accessing, sharing, and updating TDPs across the enterprise."},
+      {id:"11.3",name:"Data Package Ownership",text:"Ambiguous ownership and governance of technical data packages between DLA, Engineering Support Activities (ESAs), and program offices creates delays in accessing and updating data needed for competitive sourcing."},
+    ],
+    epsMscs:[1,1,1,0,0,1], sbirMscs:[0,0,0,0,0,0], actMscs:[1,1,1,0,0,0],
+    sbirIds:[] },
+  { num:12, name:"Asset Visibility",
+    desc:"DLA loses resources and faces slower decision-making because it lacks situational awareness of asset movement through the DoW supply chain.",
+    subs:[
+      {id:"12.1",name:"Nodal Visibility",text:"In-transit visibility is limited to periodic location updates with manual data entry or RFID tags, resulting in unknown data regarding delays, deviations in transportation, and other events."},
+      {id:"12.2",name:"Cybersecurity Risks",text:"Asset tracking systems face cybersecurity risks that could compromise data integrity and the reliability of visibility solutions."},
+      {id:"12.3",name:"Theft & Tampering",text:"Assets are susceptible to theft or tampering during transit, and current tracking solutions do not consistently provide real-time alerts or anti-tamper capabilities."},
+      {id:"12.4",name:"Incoming Materiel Visibility",text:"Visibility of incoming materiel at DLA distribution and storage points is limited, creating gaps between shipment departure and receipt confirmation."},
+    ],
+    epsMscs:[0,0,1,1,1,1], sbirMscs:[0,0,0,0,0,0], actMscs:[0,0,1,0,1,0],
+    sbirIds:[] },
+  { num:13, name:"DoW Interoperability",
+    desc:"DLA leaders cannot act at the speed of need due to a lack of visibility into logistics across the DIB and DoW.",
+    subs:[
+      {id:"13.1",name:"Operational Data",text:"DLA lacks consistent, real-time access to operational logistics data from joint force partners, limiting coordinated supply chain response during contingencies."},
+      {id:"13.2",name:"Inventory & Asset Visibility",text:"Inventory and asset data is not consistently shared across DoW entities, creating blind spots in joint logistics planning and execution."},
+      {id:"13.3",name:"Data Synthesis",text:"Fragmented data systems and incompatible data formats between DLA and DoW partners prevent timely synthesis of logistics information needed for decision-making at the speed of operations."},
+    ],
+    epsMscs:[0,0,1,1,0,0], sbirMscs:[0,0,0,0,0,0], actMscs:[0,0,0,1,0,0],
+    sbirIds:[] },
+  { num:14, name:"R&D Transition Partners",
+    desc:"R&D transition efficiency and effectiveness is constrained by the absence of clear, early ownership of supporting business processes throughout the innovation lifecycle.",
+    subs:[
+      {id:"14.1",name:"Transition Planning",text:"Transition owners or business process owners are not consistently identified early in the R&D process, resulting in a lack of sponsorship or delayed transitions."},
+      {id:"14.2",name:"Use Case Identification",text:"R&D use cases are not consistently linked to enterprise problem statements and operational needs, limiting the ability to prioritize efforts with the highest mission impact."},
+      {id:"14.3",name:"Stakeholder Engagement",text:"Key sustainment stakeholders, including ACE and J62, are not identified early or engaged consistently, delaying planning for lifecycle support and risking gaps in long-term ownership and sustainment readiness."},
+      {id:"14.4",name:"Phase-Gate Decisions",text:"R&D phase-gate decisions lack consistent criteria tied to transition readiness, resulting in projects advancing without confirmed transition pathways or partners."},
+    ],
+    epsMscs:[0,0,0,0,0,0], sbirMscs:[0,0,0,0,0,0], actMscs:[0,0,0,0,0,0],
+    sbirIds:[] },
+  { num:15, name:"Quality Assurance",
+    desc:"Fragmented data systems, resource-intensive processes, and supplier data gaps undermine DLA's ability to ensure consistent material quality across the supply chain.",
+    subs:[
+      {id:"15.1",name:"Supplier Data Integrity & Gaps",text:"Incomplete or inaccurate supplier quality data limits DLA's ability to proactively identify and mitigate quality risks before they impact readiness."},
+      {id:"15.2",name:"Fragmented Data Systems",text:"Quality assurance data is siloed across incompatible systems, preventing end-to-end visibility into quality performance across the supply chain."},
+      {id:"15.3",name:"Resource Intensive Processes",text:"Quality assurance processes rely heavily on manual inspection and documentation, consuming significant resources and creating bottlenecks that slow supply chain throughput."},
+      {id:"15.4",name:"Material Degradation",text:"DLA lacks consistent capability to identify and manage shelf-life and material degradation risks across its inventory, resulting in waste and readiness gaps."},
+      {id:"15.5",name:"Harmful Compound Alternatives",text:"DLA faces pressure to identify and qualify alternatives to harmful compounds (e.g., PFAS) used in products and packaging, requiring significant R&D investment across multiple supply chains."},
+    ],
+    epsMscs:[0,0,1,1,0,0], sbirMscs:[0,0,0,0,0,0], actMscs:[1,1,1,1,0,0],
+    sbirIds:[] },
+  { num:16, name:"Manual Warehouse Tasks",
+    desc:"Warehouse operations remain labor-intensive due to manual throughput, high-risk materiel handling, and inefficient inventory processes.",
+    subs:[
+      {id:"16.1",name:"Throughput & Efficiency",text:"Current inventory counting and movement processes are time-consuming and prone to human error, resulting in inaccurate stock records, disrupted replenishment cycles, and reduced confidence in inventory accuracy."},
+      {id:"16.2",name:"High Risk Materiel Handling",text:"Manual handling of hazardous, heavy, or high-value materiel increases the risk of damage, injury, and loss, and limits operational throughput at distribution and disposition sites."},
+      {id:"16.3",name:"Inventory Optimization",text:"Manual planning and repositioning of inventory, including bulk items, impact operational efficiency and readiness and introduce inconsistency in inventory placement and tracking."},
+      {id:"16.4",name:"Costs",text:"Labor costs associated with manual warehouse operations represent a significant and growing share of distribution and disposition operating budgets, limiting investment in modernization."},
+    ],
+    epsMscs:[0,0,0,0,1,1], sbirMscs:[0,0,0,0,0,0], actMscs:[0,0,0,0,1,0],
+    sbirIds:[] },
+];
+
+const SBIR = {
+  "NV001":{
+    id:"DLA26BZ02-NV001",
+    title:"Domestic Production of Refractory Powders for Ultra-High Temperature Ceramics and Aerospace Alloys",
+    area:"Scaled Hypersonics",
+    mscs:["AVI","LM"],
+    desc:`DLA seeks to establish domestic capabilities to produce high purity refractory powders for applications in aerospace alloys and ultra-high temperature ceramics (UHTC) used in hypersonic and other defense platforms. The end goal is the development of domestic suppliers that would produce industrial quantities of high purity, low oxygen refractory powders to include carbides, borides, and metals containing Hf, Zr, V, Nb, Ta, Cr, Mo, W, etc. New and novel ideas that would allow for competitive pricing compared to imported raw materials will have preference. Ideally, the production process would be modular and scalable.`,
+    phase1:"Proof-of-concept demonstration of a refractory powder production process and preliminary materials characterization. A technology development and commercialization roadmap will be produced along with a preliminary technoeconomic analysis.",
+    phase2:"Establishing a pilot scale process to produce refractory powders. Produced materials will be fully characterized for purity, phase, morphology, and other relevant properties. A business case will be generated using both DoD and commercial markets.",
+    keywords:"Refractory, carbides, borides, powders, sinterability, domestic supply chain",
+    cost:"Phase I: $100K / 12 months. Phase II: $1M / 18 months." },
+  "NV002":{
+    id:"DLA26BZ02-NV002",
+    title:"Novel and Highly Efficient Separation Methods for Critical Rare Earth Elements",
+    area:"Contested Logistics Technologies; Quantum and Battlefield Information Dominance",
+    mscs:["AVI","LM"],
+    desc:`DLA seeks novel and highly efficient domestic capabilities to separate rare earth elements from mixed feedstocks. The end goal is development of domestic suppliers that separate industrial quantities of high purity rare earth oxides, salts, or metals, including Sc, Y, Nd/Pr, Sm, Gd, Tb, Dy, and others. Rare earth separation processes have historically been performed overseas due to challenges associated with operations cost/profitability, feedstock sourcing, and hazardous chemistries. A wide range of defense platforms rely on small quantities of a variety of rare earth elements, rendering the defense industrial base susceptible to global supply chain disruptions.`,
+    phase1:"Proof-of-concept demonstration of a high efficiency rare earth separation method. A technology development and commercialization roadmap will be produced along with a preliminary technoeconomic analysis.",
+    phase2:"Establishing a pilot scale process to separate rare earth elements. Input materials will be required to be sourced domestically. A business case will be generated using both DoW and commercial markets.",
+    keywords:"Rare earths, separations, critical minerals, domestic supply chain",
+    cost:"Phase I: $100K / 12 months. Phase II: $1M / 18 months." },
+  "NV003":{
+    id:"DLA26BZ02-NV003",
+    title:"Flameless Ration Heater Alternative (Magnesium-Free)",
+    area:"Contested Logistics Technologies; Biomanufacturing",
+    mscs:["TS"],
+    desc:`The current Flameless Ration Heater (FRH) relies on a magnesium-based chemical reaction that produces significant quantities of flammable hydrogen gas, posing a fire and explosion hazard particularly in enclosed spaces like vehicles and shelters. Furthermore, bulk unused FRHs are classified as reactive hazardous waste by the USEPA, complicating disposal and transportation logistics. The dependency on foreign sources for the specific grade of magnesium required also creates a strategic supply chain vulnerability. DLA requires a new, domestically sourced ration heater that enhances soldier safety, eliminates logistical and environmental burdens, and ensures a resilient supply chain. Sponsored by DLA Troop Support and U.S. Army DEVCOM Soldier Center.`,
+    phase1:"Proving the feasibility of the proposed magnesium-free heating technology at bench-scale. Deliverables include a final technical report, datasets from parametric testing, a validated performance envelope, and a preliminary Techno-Economic and Lifecycle Analysis (TEA/LCA).",
+    phase2:"Developing a pilot-scale production system and demonstrating the technology in a relevant environment. Product Demonstration Models (PDMs) for evaluation by the U.S. Army DEVCOM Soldier Center and DLA Troop Support. A validated cost model demonstrating economic viability.",
+    keywords:"Flameless ration heater, magnesium-free, soldier safety, domestic supply chain, environmental",
+    cost:"Phase I: $100K / 12 months. Phase II: $1M / 24 months." },
+  "NV004":{
+    id:"DLA26BZ02-NV004",
+    title:"Enterprise Digital Thread with Mission-Aware Decision Intelligence Platform for DLA",
+    area:"Contested Logistics Technology; Applied Artificial Intelligence; Advanced Computing and Software; Cybersecurity and Resilient Systems",
+    mscs:["AVI","TS","EN"],
+    desc:`DLA seeks a lightweight, federated platform implemented as an API-driven capability layer that connects and operationalizes current systems rather than replacing them. The objective is to enable an Enterprise Digital Thread with embedded, mission-aware decision intelligence that correlates process, cyber, and enterprise data to provide predictive and prescriptive, human-in-the-loop decision support. DLA operates within a complex, hybrid, and multi-cloud environment including AWS GovCloud (Celonis), Google Cloud (enterprise data fabric), Oracle Cloud (AMPS), private OT environments, and core SAP S/4HANA, with governance through ServiceNow. Aligns with the DLA J6 CIO Digital Strategy and "Connected IT" campaign.`,
+    phase1:"Feasibility, architecture design, and proof-of-concept demonstration. Development of a federated system architecture aligned to DoD IL4/IL5 and FedRAMP High environments. Prototype demonstration of cross-domain data integration, initial mission dependency modeling, and decision support aligned to logistics use cases.",
+    phase2:"Scalable prototype aligned to enterprise deployment. Integration across representative enterprise systems. Implementation of mission dependency models, AI-enabled predictive and prescriptive analytics using Vertex AI, and real-time data processing. Integration with ServiceNow for workflow and governance.",
+    keywords:"Enterprise Digital Thread; Decision Intelligence; Connected IT; DLA Strategic Plan; Data Fabric; Zero Trust; Multi-Cloud Integration; Logistics; AI/ML; Process Mining; Mission Awareness; API Integration; Federated Architecture",
+    cost:"Phase I: $100K / 12 months. Phase II: $1.25M / 24 months." },
+  "NV005":{
+    id:"DLA26BZ02-NV005",
+    title:"Strengthening Defensive Cybersecurity and Penetration Testing Through Agentic AI and Automation",
+    area:"Trusted AI and Autonomy; Cybersecurity; Network/Communications",
+    mscs:["AVI","TS","EN"],
+    desc:`Traditional cybersecurity approaches, which rely heavily on manual processes and human expertise, are increasingly strained and struggle to scale effectively against an evolving threat landscape characterized by expanding attack surfaces, a persistent shortage of skilled cybersecurity personnel, and the rise of AI-enabled adversaries. DLA seeks an agentic AI framework designed to strengthen its defensive cybersecurity posture and automate penetration testing. The proposed solution involves a team of specialized AI Agents that collaborate to execute complex cybersecurity workflows, including: Project Management (MITRE ATT&CK), Cyber Analysis (vulnerability databases), Code Generation & Execution (NMAP, Metasploit), and Vulnerability Research (RAG against CVE corpus).`,
+    phase1:"Proof of concept for the agentic AI framework. Building the core framework for agent instantiation and communication. Implementing a proof-of-concept workflow for automated network enumeration. A prototype 'Researcher' agent demonstrating RAG-based vulnerability research against a curated dataset of public CVEs.",
+    phase2:"Expanding the prototype into a more robust framework. Increasing complexity of cybersecurity tasks including vulnerability validation and simulated exploit attempts. Integrating more sophisticated tools, expanding knowledge bases, and developing a user interface for human-operator oversight.",
+    keywords:"Agentic AI, Cybersecurity, Automation, Penetration Testing, Network Security, Vulnerability Management, Artificial Intelligence, MITRE ATT&CK",
+    cost:"Phase I: $100K / 12 months. Phase II: $1M / 24 months." },
+  "NV006":{
+    id:"DLA26BZ02-NV006",
+    title:"AI-Assisted RMF Pre-Adjudication for Research, Development, and Rapid Prototyping Environments",
+    area:"Trusted AI and Autonomy; Cybersecurity",
+    mscs:["AVI","TS","EN"],
+    desc:`R&D teams frequently submit incomplete or inconsistent RMF artifacts, leading to delays and inefficient use of limited cybersecurity assessor resources. DLA seeks an AI-assisted, artifact-centric analysis capability that enables RMF pre-adjudication, allowing project teams to identify and correct deficiencies before formal cybersecurity review without automating authorization decisions or reducing governance rigor. Proposed solutions should operate on submitted artifacts (e.g., control implementation statements, system architecture documents) as primary inputs. The capability should identify missing/inconsistent/weak control implementation statements, generate structured confidence-scored analytical feedback, and incorporate an explicit human attestation mechanism to preserve accountability.`,
+    phase1:"Controlled, research-oriented demonstration of AI-assisted RMF pre-adjudication in a government-approved R&D sandbox. Functional prototype, documentation of methods and limitations, demonstration that analytical findings can be traced to source text, and quantitative assessment of potential rework reductions.",
+    phase2:"Expanding validated capabilities to support broader adoption. Scaling pre-adjudication support across multiple programs, integrating with enterprise RMF workflows, correlating documentation analysis with evolving system configurations, and supporting continuous documentation improvement in high-velocity development environments.",
+    keywords:"Risk Management Framework (RMF), Cybersecurity, Artificial Intelligence (AI), Automation, Compliance, Governance, Rapid Prototyping",
+    cost:"Phase I: $100K / 12 months. Phase II: $1M / 24 months." },
+  "NV007":{
+    id:"DLA26BZ02-NV007",
+    title:"STRIKE AI — AI-Enabled Mission Planning for Defense of Operational Technology Critical Infrastructure",
+    area:"Trusted AI and Autonomy; Cyber; Integrated Network Systems-of-Systems",
+    mscs:[],
+    desc:`U.S. critical infrastructure—including power grids, water treatment facilities, and transportation networks—is increasingly targeted by sophisticated adversaries using coordinated cyber and physical attacks. The Operational Technology (OT) and Industrial Control Systems (ICS) governing this infrastructure present a complex, vulnerable attack surface. STRIKE AI is an AI-enabled mission planning system designed to automate the planning and synchronization of effects to defend OT infrastructure. The system ingests high-level commander's intent and rapidly generates executable, deconflicted response plans for both cyber and physical assets. NOTE: This topic maps to EPS4 (Enterprise IT Planning) conceptually but targets USNORTHCOM/CISA/homeland defense — not a DLA MSC supply chain application. No MSC-specific coverage.`,
+    phase1:"Feasibility demonstration via a proof-of-concept prototype capable of generating a simple, integrated defensive plan for an OT scenario involving a notional critical infrastructure target under a simulated multi-pronged attack.",
+    phase2:"More robust prototype capable of planning for complex, large-scale scenarios (e.g., a regional power grid). Expanding the planning engine to ingest real-time threat intelligence. Testing the system's ability to rapidly re-plan in response to dynamic threat activity.",
+    keywords:"Operational Technology (OT), Critical Infrastructure, Cybersecurity, Industrial Control Systems (ICS), Homeland Defense, AI, Mission Planning, Incident Response",
+    cost:"Phase I: $100K / 12 months. Phase II: $1M / 24 months." },
+  "NV008":{
+    id:"DLA26BZ02-NV008",
+    title:"US Based Fixture Development and Manufacturing",
+    area:"Contested Logistics Technologies",
+    mscs:["AVI","LM"],
+    desc:`When Navy ships enter port for maintenance, work often stops because a single, specialized tool or fixture is broken, missing, or was never designed. Sourcing a replacement can take months, idling entire maintenance teams and delaying the ship's return to the fleet. DLA needs a network of responsive, U.S.-based manufacturing partners who can quickly build custom and replacement fixtures, turning a critical vulnerability in the maritime supply chain into a domestic manufacturing strength. The objective is to establish and demonstrate a rapid-response manufacturing capability that directly addresses critical maintenance delays in Navy shipyards, empowering DLA to source custom or replacement fixtures in days, not months, including when original technical data is missing.`,
+    phase1:"Challenge the small business to prove its ability to respond to an urgent, simulated demand signal. Upon receipt of a representative 'problem fixture,' rapidly execute the reverse-engineering and design process to create a producible digital model and manufacture and deliver a functional prototype within an accelerated timeframe.",
+    phase2:"Maturing the rapid-response process into an operational capability ready for integration into the DLA/Navy supply chain. Refine end-to-end workflow for speed, cost, and repeatability. Rigorous qualification testing including material analysis, load testing, and on-site fit checks.",
+    keywords:"Sea, Materials, fixture, manufacturing, Navy shipyard, rapid response, domestic",
+    cost:"Phase I: $100K / 12 months." },
+  "NV009a":{
+    id:"DLA26BZ02-NV009a",
+    title:"Weapon System Readiness Program (WSRP)",
+    area:"Contested Logistics Technologies",
+    mscs:["AVI","LM","TS"],
+    desc:`DLA Weapon Support requires a solution to address readiness challenges caused by delays or shortages of DLA-managed items critical to the manufacturing of components needed to achieve fully mission-capable status. These issues stem from supply chain inefficiencies, material shortages, and production delays, which hinder the timely availability of essential items. DLA seeks innovative, cost-effective approaches to improve supply chain reliability, reduce lead times, and ensure consistent access to the materials and components required to maintain mission readiness. Additionally, DLA seeks to engage new suppliers capable of providing advanced manufacturing techniques, reverse engineering capabilities, and alternative sourcing strategies. Keywords: Air Platform, Battlespace, Chem Bio Defense, Electronics, Ground, Sea, Materials, Nuclear, Sensors, Space Platforms, Weapons.`,
+    phase1:"Applying proposed solutions to a limited number of critical items to demonstrate technical feasibility. Developing prototypes using advanced manufacturing techniques (e.g., additive manufacturing, reverse engineering, or alternative material sourcing) and working closely with the cognizant engineering authority to ensure alignment with technical requirements.",
+    phase2:"Expanding the application of the solutions to a greater number of items, including more complex and mission-critical components. Scaling up production, conducting rigorous testing and qualification, and integrating solutions into the DLA supply chain.",
+    keywords:"Air Platform, Battlespace, Chem Bio Defense, Electronics, Ground, Sea, Materials, Nuclear, Sensors, Space Platforms, Weapons",
+    cost:"Phase I: $100K / 12 months." },
+  "NV009b":{
+    id:"DLA26BZ02-NV009b",
+    title:"Unique Commercial Procurement Methods",
+    area:"Contested Logistics Technologies",
+    mscs:["TS"],
+    desc:`Develop a marketplace similar to the surplus marketplace for commercial items. There are some instances where military technology is also used commercially, with some of the components not needed in the commercial aspect. This effort works to find a way to obtain items that are needed for the military but not commercially back into the military's supply chain. Example from J85: the engines are used in racing, but they do not use the heat shields. Getting that back into the military supply chain would be a Phase I demonstration. NOTE: This topic shares identifier NV009 with the WSRP topic — this is an administrative error in the draft BAA that should be corrected before final submission.`,
+    phase1:"Provide a demonstration example (e.g., J85 engine heat shields from racing applications) of recovering commercially non-required military components back into the military supply chain.",
+    phase2:"Expand the application to other areas where there are similar overlaps between military and commercial use cases.",
+    keywords:"Air Platform, Ground, Sea, Materials, Nuclear, Sensors, Space Platforms, commercial procurement, surplus marketplace",
+    cost:"Phase I: $50K / 6 months." },
+  "NV010":{
+    id:"DLA26BZ02-NV010",
+    title:"Enhancing Tertiary Manufacturing Capacity Utilization with Secure Data Practices",
+    area:"Contested Logistics Technologies",
+    mscs:["AVI","LM","TS"],
+    desc:`DLA needs to quickly find and use extra manufacturing capacity from places like universities and research labs, especially during national emergencies or when demand for military parts suddenly increases. Currently, there is no easy way to know what machines, skills, or production time are available at these facilities, or to securely and quickly bring them into the defense supply chain. This project aims to create a centralized, secure data system that provides real-time visibility into this untapped manufacturing capacity, allowing DLA to rapidly match available resources to critical defense needs, reducing risk and increasing the agility of the U.S. industrial base. A successful project has a direct path to a follow-on Phase III award and represents a foundational technology for a Civil Reserve Manufacturing Network.`,
+    phase1:"Feasibility study proving core concepts are viable. Deliverables: report identifying available tertiary manufacturing capabilities from a sample of educational and research institutions; proposed secure protocols for real-time data exchange; a template legal framework including sample NDA; a preliminary demand-mapping system; a comprehensive Phase II development plan.",
+    phase2:"Develop, test, and demonstrate a functional prototype within the DLA J68 ARTET environment. Final report from real-world scenario testing with academic and institutional partners. Validated security protocols meeting DoD compliance standards. Detailed Phase III commercialization and transition plan.",
+    keywords:"Air Platform, Battlespace, Electronics, Ground, Sea, Information Systems, Space Platforms, Weapons, tertiary manufacturing, university, research institution",
+    cost:"Phase I: $100K / 6 months. Phase II: $1M / 24 months." },
+};
+
+// Active projects — active (A or B status) only, with MSC and EPS mapping
+const PROJECTS = [
+  { id:"AM-001", title:"JAMA Future Optimization", pm:"Lori Smith-Mitchell", prog:"MANTECH/AM", sponsor:"OSD", status:"A - New Start",
+    mscs:[], eps:[2,11],
+    desc:"Provides engineering support for the collective of JAMA, strategic planning and the IDIQ. DLA/OSD projects to ensure relevancy and alignment with the DOD AM Strategic plan. Supports the Additive Manufacturing Enterprise Approach charter.",
+    contract:"PRJ0029287", pop:"4/1/2025 – 10/31/2026" },
+  { id:"AM-002", title:"DLA AM Ecosystem Modernization Pilot", pm:"Lori Smith-Mitchell", prog:"MANTECH/AM", sponsor:"J344 / DLA Aviation",
+    status:"A - New Start", mscs:["AVI","LM"], eps:[2],
+    desc:"A pilot to develop methods that uses innovation of AI, Robotics, 3D Scanning and Digital Twin to enhance the AM Ecosystem of DLA — Aviation and Land & Maritime. Partnership with Harrisburg University.",
+    contract:"PRJ0029203 / SP4701-25-C-0049", pop:"3/15/2025 – 3/15/2027" },
+  { id:"AM-003", title:"Pioneering Sustainable Metal Feedstock for AM", pm:"Lori Smith-Mitchell", prog:"MANTECH/AM", sponsor:"J34, J7, Disposition",
+    status:"A - New Start", mscs:["DISP"], eps:[2,10],
+    desc:"Investigates the recycling protocols of metals for additive manufacturing feedstocks tailored for DoD applications. Evaluates scrap materials handled by DLA Disposition Services as feedstock for additive manufacturing targeting legacy or obsolete components.",
+    contract:"PRJ0029266 / SP4701-25-C-0067", pop:"4/1/2025 – 4/1/2026" },
+  { id:"AM-004", title:"Cyber-Security for AM — Feasibility Study", pm:"Lori Smith-Mitchell", prog:"MANTECH/AM", sponsor:"OSD",
+    status:"A - New Start", mscs:["AVI","LM"], eps:[4],
+    desc:"Investigates the initial phase of a Cyber Security for Additive Manufacturing effort. This project aims to implement a novel cybersecurity, machine identity, and zero trust network for AM processes within DLA Aviation and Land & Maritime. CORSHA — $346K.",
+    contract:"TBD", pop:"3/1/2025 – 4/1/2026" },
+  { id:"AM-005", title:"AI Defect Detection for AM — Feasibility Study", pm:"Lori Smith-Mitchell", prog:"MANTECH/AM", sponsor:"J34",
+    status:"B - Ongoing", mscs:["AVI","LM"], eps:[15],
+    desc:"Explores the initial phase of technical quality assurance for additive manufacturing parts. Uses Artificial Intelligence (AI) — Scanning and Machine Learning (ML) to improve efficiency, reduce costs, and enhance manufacturing processes. Involves J344 Tech Quality. EMELODY company $497K.",
+    contract:"PRJ0033401 / SP4701-25-C-0055", pop:"4/1/2025 – 4/1/2026" },
+  { id:"AM-006", title:"DLA AM Feedstock Proof of Concept for a Circular Economy — Phase 1", pm:"Lori Smith-Mitchell", prog:"MANTECH/AM", sponsor:"J34",
+    status:"B - Ongoing", mscs:["DISP"], eps:[2,10],
+    desc:"Supports DoD strategic objectives to enhance supply chain resilience and reduce dependence on foreign sources for critical materials by evaluating scrap materials handled by DLA Disposition Services as feedstock for additive manufacturing, targeting legacy or obsolete components.",
+    contract:"PRJ0029266 / SP4701-25-C-0067", pop:"6/23/2025 – 6/23/2026" },
+  { id:"AME-001", title:"40-Volt Operational Amplifiers Phase II", pm:"Bill Johnson", prog:"MANTECH/AME", sponsor:"(AME Program)",
+    status:"B - Ongoing", mscs:["AVI","LM"], eps:[2],
+    desc:"Project to develop the manufacturing capability to produce 40-Volt Operational Amplifiers. Part of the Advanced Microcircuit Emulation (AME) program.",
+    contract:"SPE7MX-21-D-0032", pop:"5/1/2021 – 3/31/2026" },
+  { id:"AME-002", title:"Small Dimension 20 Volt Operational Amplifier", pm:"Bill Johnson", prog:"MANTECH/AME", sponsor:"(AME Program)",
+    status:"B - Ongoing", mscs:["AVI","LM"], eps:[2],
+    desc:"Project to develop a smaller chip for 20 Volt Operational Amplifiers with smaller physical dimensions.",
+    contract:"SPE7MX-21-D-0032", pop:"7/22/2022 – 3/31/2026" },
+  { id:"AME-003", title:"Radiation Hardened Analog/Linear Microcircuits (Phase I)", pm:"Bill Johnson", prog:"MANTECH/AME", sponsor:"(AME Program)",
+    status:"B - Ongoing", mscs:["AVI","LM"], eps:[2],
+    desc:"Project to develop the manufacturing capability to produce Radiation Hardened Analog and Linear Microcircuits.",
+    contract:"SPE7MX-21-D-0032", pop:"7/22/2022 – 3/31/2027" },
+  { id:"AME-004", title:"Additive Manufacturing of Ceramic Cases for Microcircuits (Phase III)", pm:"Bill Johnson", prog:"MANTECH/AME", sponsor:"(AME Program)",
+    status:"B - Ongoing", mscs:["AVI","LM"], eps:[2,11],
+    desc:"Project to develop capability to produce obsolete microcircuit cases on-demand by using AM. Rutgers University is an academic partner.",
+    contract:"SPE7MX-21-D-0032", pop:"7/22/2022 – 7/30/2026" },
+  { id:"DLIR-001", title:"FILOS — Flexible Industrial Logistics, Operations, and Supplier Networks (SRI)", pm:"Senthil Arul", prog:"MANTECH/DLIR", sponsor:"J3, J6",
+    status:"B - Ongoing", mscs:[], eps:[2],
+    desc:"Uses information on existing manufacturers, manufacturing process knowledge, equipment, inventory, and infrastructure to discover alternative manufacturing pathways. Supports the 'Preparing DLA, DoD, and the Whole of Government for Emerging Threats' charter.",
+    contract:"PRJ0027746 / SP4701-24-C-0023", pop:"2/1/2024 – 2/1/2026" },
+  { id:"DLIR-002", title:"MOSAIC — Sustainment Technologies", pm:"Senthil Arul", prog:"MANTECH/DLIR", sponsor:"J3, J6",
+    status:"B - Ongoing", mscs:[], eps:[2],
+    desc:"Builds a software/data science tool to infer manufacturing processes from technical/dimensional data and match those processes to Small and Midsize Manufacturer (SMM) profiles, identifying new manufacturing sources for DMSMS/no bid items and adding new SMMs to the Defense Industrial Base (DIB).",
+    contract:"PRJ0020153 / SP4701-23-C-0067", pop:"9/1/2023 – 9/1/2026" },
+  { id:"DLIR-003", title:"CAPITAL — Curriculum and Pathways Integrating Technology and Learning (MxD)", pm:"Senthil Arul", prog:"MANTECH/DLIR", sponsor:"J34, J6",
+    status:"B - Ongoing", mscs:[], eps:[5],
+    desc:"MxD will develop certification-based manufacturing training pathways and deploy these pathways to manufacturers within the DIB. Part of the Addendum — Curriculum and Pathways Integrating Technology and Learning (CAPITAL) charter.",
+    contract:"SP4701-23-C-0018", pop:"4/5/2023 – 4/5/2026" },
+  { id:"ERP-001", title:"Evaluation of Hypersonic Conditions Using CRAFTI (Compact Rapid Assessment of Fuel Thermal Integrity)", pm:"Lindsey Hicks", prog:"LOG R&D/ERP", sponsor:"Energy Readiness Program",
+    status:"B - Ongoing", mscs:["EN"], eps:[15],
+    desc:"Seeks to develop an accurate, straightforward, and repeatable specification test methodology to screen the endothermic fuels necessary for thermal management of >MACH 5 hypersonic flight. JFTOT (ASTM D 3241) fails to capture fuel stability in endothermic environments which exist in the pyrolytic regime at temperatures >800°F.",
+    contract:"(Energy Readiness Program)", pop:"2/15/2023 – 1/31/2026" },
+  { id:"ERP-002", title:"Understanding Renewable Diesel Fuel Requirements for DOD and the Impact to the Fuel Supply Chain", pm:"Lindsey Hicks", prog:"LOG R&D/ERP", sponsor:"Energy Readiness Program",
+    status:"B - Ongoing", mscs:["EN"], eps:[2],
+    desc:"Seeks to understand the renewable diesel market, renewable diesel specifications, and how renewable diesel fuel sources are reviewed and approved by diesel engine manufacturers. Unlike the aviation community, the diesel fuel market does not have a regimented process or consensus approach to review and approve alternative sources (feedstocks) of diesel fuel.",
+    contract:"TBD", pop:"1/1/2025 – 1/1/2026" },
+  { id:"ERP-003", title:"Indo-Pacific Theater Allies & Partners Fuel Adapter Kit", pm:"Lindsey Hicks", prog:"LOG R&D/ERP", sponsor:"Energy Readiness Program",
+    status:"B - Ongoing", mscs:["EN"], eps:[13],
+    desc:"The DOD lacks the ability to interconnect and off load/onload bulk fuel (cross load) from commercial sources in the INDOPACOM Area of Responsibility (AOR). Similar to what was done for the EUCOM AOR with the NATO Fuel Adapter Kit and allows cross load of Class III(B) between NATO fuel trucks, rail fuel tank cars, and supply points within different pipelines. This project will develop a fuel adapter kit focused on the Indo-Pacific Theater.",
+    contract:"TBD", pop:"1/1/2025 – 1/1/2026" },
+  { id:"ERP-004", title:"Determine Impact of Re-using Sampling Cans", pm:"Lindsey Hicks", prog:"LOG R&D/ERP", sponsor:"Energy Readiness Program",
+    status:"B - Ongoing", mscs:["EN"], eps:[15],
+    desc:"Reusing sample cans poses a risk of inadequate cleaning between samples, potentially leading to residual contamination that can impact test results. Thermal stability is a property of particular concern, as it can contribute to false positive or negative test results, especially for marginal fuels. This project investigates this contamination risk and its impact on quality surveillance (B2) test results.",
+    contract:"(Energy Readiness Program)", pop:"8/1/2025 – 1/1/2026" },
+  { id:"ERP-005", title:"ASTM D3240 Test Pad Specification Development and ILS", pm:"Lindsey Hicks", prog:"LOG R&D/ERP", sponsor:"Energy Readiness Program",
+    status:"B - Ongoing", mscs:["EN"], eps:[15],
+    desc:"The US Navy is cancelling MIL-DTL-81248C, the production and inspection control document for Free Water Test Pads used in ASTM D3240. ASTM D3240 is primarily used by the U.S. military to ensure fuel is free of undissolved water that can lead to aircraft engine shutdown during flight. This effort will develop an ASTM specification for the production and testing of Free Water Test Pads and qualify pads from at least two vendors.",
+    contract:"(Energy Readiness Program)", pop:"8/1/2025 – 1/1/2026" },
+  { id:"ERP-006", title:"Modular Fuel Tank Systems Testing", pm:"Lindsey Hicks", prog:"LOG R&D/ERP", sponsor:"Energy Readiness Program",
+    status:"B - Ongoing", mscs:["EN"], eps:[13],
+    desc:"A comprehensive assessment of GTA Modular Fuel Tank Systems, directly addressing the challenges of contested logistics and distributed operations within INDOPACOM. Current reliance on collapsible fabric tanks suffers from vulnerability to damage, environmental degradation (especially UV exposure), and a short lifespan (~3 years), necessitating frequent replacement and increasing logistical burden.",
+    contract:"(Energy Readiness Program)", pop:"8/1/2025 – 1/1/2026" },
+  { id:"MUST-001", title:"Integrated Digital Data, Processes, and Applications for the CIE Supply Chain — Phase II (LMI)", pm:"Senthil Arul", prog:"MANTECH/MUST", sponsor:"Troop Support Clothing & Textiles",
+    status:"B - Ongoing", mscs:["TS"], eps:[11,7],
+    desc:"Builds upon Phase 1 contributions—including the Supply Request Package (SRP) Tool, the Interim Change Management Solution (ICMS), the MUST Single Sign-on (SSO), and the Digital Model Library (DML)—to expand the MUST Knowledge Base to address C&T supply chain management and manufacturing challenges. Will improve requirements data accessibility and quality, make technical data easier to update, shorten lead times, and enable cost-efficient operations.",
+    contract:"SP4701-23-F-0102 (PRJ multiple)", pop:"8/1/2023 – 7/31/2028" },
+  { id:"MUST-002", title:"Supply Request Package (SRP)", pm:"Senthil Arul", prog:"MANTECH/MUST", sponsor:"Troop Support Clothing & Textiles",
+    status:"B - Ongoing", mscs:["TS"], eps:[7,11],
+    desc:"Provides comprehensive documentation for all product, engineering, and logistics information required for acquisition and manufacturing of new items for C&T sustainment. Project under LMI contract SP4701-23-F-0102.",
+    contract:"PRJ0021159 / SP4701-23-F-0102", pop:"8/1/2023 – 7/31/2028" },
+  { id:"MUST-003", title:"Interim Change Management Solution (ICMS)", pm:"Senthil Arul", prog:"MANTECH/MUST", sponsor:"Troop Support Clothing & Textiles",
+    status:"B - Ongoing", mscs:["TS"], eps:[11],
+    desc:"IC data capture, improved configuration management, visibility and traceability via automated IC and base document maintenance. Changes to IC metadata are communicated between the ICMS and the Digital Model Library (DML). Project under LMI contract SP4701-23-F-0102.",
+    contract:"PRJ0021140 / SP4701-23-F-0102", pop:"8/1/2023 – 7/31/2028" },
+  { id:"MUST-004", title:"Quality Deficiency Assessment and Resolution (QDAR)", pm:"Senthil Arul", prog:"MANTECH/MUST", sponsor:"Troop Support Clothing & Textiles",
+    status:"B - Ongoing", mscs:["TS"], eps:[15],
+    desc:"Develops a digital thread for each C&T Supply Chain quality deficiency report by linking the manufacturers, the C&T customers who submit quality and supply deficiency reports, and the C&T personnel responsible for resolving the discrepancies. Project under LMI contract SP4701-23-F-0102.",
+    contract:"PRJ0021396 / SP4701-23-F-0102", pop:"8/1/2023 – 7/31/2028" },
+  { id:"SCM-001", title:"Blockchained In-Transit Visibility (ITV)", pm:"Imes Chiu", prog:"LOG R&D/SCM-S", sponsor:"(Reimbursable)",
+    status:"B - Ongoing", mscs:["DIST","TS"], eps:[12],
+    desc:"Establishes end-to-end encryption for a secure tracking device. Provides In-Transit Visibility with blockchain-based security to ensure data integrity for asset tracking across the supply chain.",
+    contract:"MIPR#SP10012500347", pop:"10/1/2024 – 1/1/2026" },
+  { id:"SCM-002", title:"Predictive Analytics — CLIV Demand Forecasting", pm:"Imes Chiu", prog:"LOG R&D/SCM-S", sponsor:"(MIPR)",
+    status:"B - Ongoing", mscs:["TS"], eps:[1],
+    desc:"Conducts CLIV (Class IV) Demand Forecasting using predictive analytics to help reduce risk and make efficient financial decisions that impact Class IV while improving planning activities.",
+    contract:"MIPR# SP10012500252", pop:"10/1/2024 – 9/1/2026" },
+  { id:"SCM-003", title:"Rapid Setting Cement (Extreme High Heat Resistant)", pm:"Imes Chiu", prog:"LOG R&D/SCM-S", sponsor:"(SPA)",
+    status:"B - Ongoing", mscs:["TS"], eps:[2],
+    desc:"Creates rapid setting cement that can tolerate high heat from Joint Fighter Jets. Addresses Class IV (construction materials) supply chain for joint aviation operations.",
+    contract:"SPA 4701-25-C-0040", pop:"2/1/2025 – 12/1/2026" },
+  { id:"SUBNET-001", title:"Re-Purposing of Expired Food Items & Petroleum-Based Packaging for Disposal (Triton Systems, SBIR Phase III)", pm:"Gloria Edwards", prog:"MANTECH/SUBNET", sponsor:"Troop Support",
+    status:"B - Ongoing", mscs:["TS"], eps:[15],
+    desc:"Develops and promotes solutions to the disposal or destruction of expired food products and packaging, including the design and testing of a US-manufactured composter. Transition partner: DLA Troop Support Subsistence, U.S. Army DFAC.",
+    contract:"SP4701-24-C-0051", pop:"7/10/2024 – 7/9/2026" },
+  { id:"SUBNET-002", title:"Deployable Assembly / Kitting Platform for Unitized Group Rations (TurnAround Factor, SBIR Phase III)", pm:"Gloria Edwards", prog:"MANTECH/SUBNET", sponsor:"Troop Support, Distribution",
+    status:"B - Ongoing", mscs:["TS","DIST"], eps:[1],
+    desc:"Develops an assembly/kitting system solution that is self-contained and quickly deployable and operational within a short period of time. Provides training to DLA Troop Support and DLA Distribution on the use and maintenance of the equipment.",
+    contract:"SP4701-24-C-0049", pop:"7/10/2024 – 7/9/2026" },
+  { id:"SUBNET-003", title:"Compostable Thermoformed Meal Bag for Military Rations (UMass Lowell)", pm:"Gloria Edwards", prog:"MANTECH/SUBNET", sponsor:"(SP contract)",
+    status:"B - Ongoing", mscs:["TS"], eps:[15,1],
+    desc:"Evaluates compostable packaging solutions which can then be considered for implementation into MRE Assembly Requirements.",
+    contract:"SP4701-25-C-0085", pop:"8/28/2025 – 8/27/2027" },
+  { id:"SUBNET-004", title:"MRE Pallet Optimization (U.S. Army DEVCOM Soldier Center / Army Sustainment Command)", pm:"Gloria Edwards", prog:"MANTECH/SUBNET", sponsor:"(SP contract)",
+    status:"B - Ongoing", mscs:["TS","DIST"], eps:[1],
+    desc:"Optimizing pallet design has the potential to significantly improve per-pallet throughput, reduce shipment frequency, and provide comprehensive reductions in transportation, distribution, and storage costs.",
+    contract:"SP10012500788", pop:"9/1/2025 – 3/1/2026" },
+  { id:"SUBNET-005", title:"Advanced Technology for Extending Shelf Life of Fresh Fruits and Vegetables (METSS Corp)", pm:"Gloria Edwards", prog:"MANTECH/SUBNET", sponsor:"(SP contract)",
+    status:"B - Ongoing", mscs:["TS"], eps:[15,1],
+    desc:"Integrates a novel device to generate gas to suppress ethylene production and extend FF&V shelf-life.",
+    contract:"SP4701-25-P-0039", pop:"8/29/2025 – 8/28/2026" },
+  { id:"SUBNET-006", title:"NatuWrap® — Reducing Spoilage of Fresh Produce (Nabaco Inc)", pm:"Gloria Edwards", prog:"MANTECH/SUBNET", sponsor:"(SP contract)",
+    status:"B - Ongoing", mscs:["TS"], eps:[15,1],
+    desc:"Demonstrates an edible coating that significantly extends the shelf life of fresh fruits and vegetables (FF&V) in storage and transport.",
+    contract:"SP4701-25-P-0050", pop:"9/4/2025 – 9/3/2026" },
+  { id:"SUBNET-007", title:"MOF MAP Controlled Ripening Technology (Oceanit Laboratories)", pm:"Gloria Edwards", prog:"MANTECH/SUBNET", sponsor:"(SP contract)",
+    status:"B - Ongoing", mscs:["TS"], eps:[15,1],
+    desc:"Develops packaging technologies using novel metal-organic frameworks (MOFs) that can adsorb ethylene or release ripening inhibitors to extend the FF&V shelf-life.",
+    contract:"SP4701-25-P-0037", pop:"8/29/2025 – 8/28/2026" },
+  { id:"LTR-001", title:"SCRM Phase IV — LMI", pm:"Barry Humphrey", prog:"LOG R&D/LTR", sponsor:"J6, J3, US Army",
+    status:"B - Ongoing", mscs:[], eps:[2],
+    desc:"Building on previous Advana efforts for best usability, scalability, and explainability of Supply Chain Risk Management (SCRM) analytics. J-code/enterprise-level sponsorship only — no MSC-specific owner.",
+    contract:"SP4701-21-C-0038", pop:"7/1/2022 – 6/1/2026" },
+  { id:"CAST-001", title:"Properties vs Section Thickness — High Elongation Structural Alloys", pm:"Dean Hutchins", prog:"MANTECH/Casting", sponsor:"Land & Maritime, Aviation",
+    status:"B - Ongoing", mscs:["AVI","LM"], eps:[2],
+    desc:"Establishes typical mechanical properties for various section thicknesses of production structural die castings for better design guidance, resulting in lighter, higher performing die cast parts. Part of the Innovative Metal Casting Technologies charter.",
+    contract:"PRJ0029321 / SP4701-23-D-5001", pop:"9/6/2023 – 9/5/2028" },
+  { id:"CAST-002", title:"Virtual Knowledge Transfer Platforms for Improved Access to Metalcasting Best Practices", pm:"Dean Hutchins", prog:"MANTECH/Casting", sponsor:"Land & Maritime, Aviation",
+    status:"B - Ongoing", mscs:["AVI","LM"], eps:[2,5],
+    desc:"Digitizes metalcasting best practice materials to provide rapid and improved access to DoD/DLA and suppliers of critical castings. Addresses knowledge silos and upskilling gaps in the casting workforce.",
+    contract:"PRJ0029324 / SP4701-23-D-5001", pop:"9/6/2023 – 9/5/2028" },
+  { id:"CAST-003", title:"Nano-Reinforcement of Aluminum Alloys", pm:"Dean Hutchins", prog:"MANTECH/Casting", sponsor:"Land & Maritime, Aviation",
+    status:"B - Ongoing", mscs:["AVI","LM"], eps:[2],
+    desc:"Develops optimum casting methods to consistently get nanoparticles into the melt in a manner that assures even distribution and avoids agglomeration, maximizing strength and toughness.",
+    contract:"PRJ0029325 / SP4701-23-D-5001", pop:"11/2/2023 – 11/1/2028" },
+  { id:"CAST-004", title:"Modeling of Oxide Films in High Alloy Steel Castings", pm:"Dean Hutchins", prog:"MANTECH/Casting", sponsor:"Land & Maritime, Aviation",
+    status:"B - Ongoing", mscs:["AVI","LM"], eps:[2],
+    desc:"Develops a simulation model for predicting the amount and location of oxide films in high alloy steel castings. University of Iowa academic partner.",
+    contract:"PRJ0029326 / SP4701-23-D-5001", pop:"11/2/2023 – 11/1/2028" },
+  { id:"CAST-005", title:"Transition of Steel Casting Technology through Codes, Standards, and Educational Tools", pm:"Dean Hutchins", prog:"MANTECH/Casting", sponsor:"Land & Maritime, Aviation",
+    status:"B - Ongoing", mscs:["AVI","LM"], eps:[2,5],
+    desc:"Expands and transitions technologies in areas of design, casting quality, and welding best practices into commercial specifications, and provides educational resources to ensure a future generation workforce of artisans, engineers, and buyers.",
+    contract:"PRJ0029327 / SP4701-23-D-5001", pop:"11/2/2023 – 11/1/2028" },
+  { id:"CAST-006", title:"Expansion and Advancement of Integrated Casting Ordering Network (ICON)", pm:"Dean Hutchins", prog:"MANTECH/Casting", sponsor:"Land & Maritime, Aviation",
+    status:"B - Ongoing", mscs:["AVI","LM"], eps:[2,11],
+    desc:"Uses the ICON portal to assist DLA with procurement of cast metal components in order to improve the response rate from the industry on solicitations containing metal castings by providing enhanced tooling location capabilities and directing solicitations to foundries with short-run tooling capabilities when no existing tooling is available.",
+    contract:"PRJ0029328 / SP4701-23-D-5001", pop:"11/2/2023 – 11/1/2028" },
+  { id:"CAST-007", title:"CAST-IT — Casting Procurement Readiness and Acquisition Improvement through MSC Support", pm:"Dean Hutchins", prog:"MANTECH/Casting", sponsor:"Land & Maritime, Aviation",
+    status:"B - Ongoing", mscs:["AVI","LM"], eps:[2,7],
+    desc:"Provides technical and procurement support teams at DLA's Major Subordinate Commands as an integrated part of the Aviation Forging Casting Assistance Team (AFCAT) at DLA Aviation and the Maritime and Land Forging and Casting Team (MetaL FACT) at DLA Land and Maritime to enhance, develop, and incorporate new processes that reduce casting procurement costs and lead times.",
+    contract:"PRJ0029329 / SP4701-23-D-5001", pop:"11/2/2023 – 11/1/2028" },
+  { id:"CAST-008", title:"Identifying and Controlling Factors to Improve the Production of Thin-Wall Ferrous High-Pressure Die Castings", pm:"Dean Hutchins", prog:"MANTECH/Casting", sponsor:"Land & Maritime, Aviation",
+    status:"B - Ongoing", mscs:["AVI","LM"], eps:[2],
+    desc:"Demonstrates the viability of using higher melting temperature steel alloys in the high pressure die casting process. Colorado School of Mines and University of Alabama academic partners.",
+    contract:"PRJ0029332 / SP4701-23-D-5001", pop:"11/2/2023 – 11/1/2028" },
+  { id:"CAST-009", title:"Advanced Thermal Management for High Pressure Die Casting", pm:"Dean Hutchins", prog:"MANTECH/Casting", sponsor:"Land & Maritime, Aviation",
+    status:"B - Ongoing", mscs:["AVI","LM"], eps:[2],
+    desc:"Identifies and benchmarks new and existing thermal management solutions as well as new and existing sensor technologies for improved temperature control. University of California, Irvine academic partner.",
+    contract:"PRJ0029333 / SP4701-23-D-5001", pop:"11/2/2023 – 11/1/2028" },
+  { id:"CAST-010", title:"Advanced Digital Characterization of Component Surfaces", pm:"Dean Hutchins", prog:"MANTECH/Casting", sponsor:"Land & Maritime, Aviation",
+    status:"B - Ongoing", mscs:["AVI","LM"], eps:[2],
+    desc:"Develops a digital method for the surface characterization of the entire surface of a metalcasting built upon the variogram method. Iowa State University academic partner.",
+    contract:"PRJ0029334 / SP4701-23-D-5001", pop:"11/2/2023 – 11/1/2028" },
+  { id:"CAST-011", title:"Tankless Water Quenching of Production Steel Castings", pm:"Dean Hutchins", prog:"MANTECH/Casting", sponsor:"Land & Maritime, Aviation",
+    status:"B - Ongoing", mscs:["AVI","LM"], eps:[2],
+    desc:"Develops a more effective and economical quenching process by eliminating the quench tank. University of Alabama, Birmingham academic partner.",
+    contract:"PRJ0029335 / SP4701-23-D-5001", pop:"11/2/2023 – 11/1/2028" },
+  { id:"CAST-012", title:"Cost-Effective Fast Response and Sustainability for Critical Castings", pm:"Dean Hutchins", prog:"MANTECH/Casting", sponsor:"Land & Maritime, Aviation",
+    status:"B - Ongoing", mscs:["AVI","LM"], eps:[2],
+    desc:"Reduces shell drying cycle time, enables faster burnout of 3D printed wax patterns, recycles and reuses shell material, and develops best practices for IC risering systems.",
+    contract:"PRJ0029336 / SP4701-23-D-5001", pop:"11/2/2023 – 11/1/2028" },
+  { id:"CAST-013", title:"Quantifying Process Relationships for Surface Defects on Chemically Bonded Sand Systems", pm:"Dean Hutchins", prog:"MANTECH/Casting", sponsor:"Land & Maritime, Aviation",
+    status:"B - Ongoing", mscs:["AVI","LM"], eps:[2],
+    desc:"Models the relationships between surface defects on cast metal components and casting process variables/parameters so proactive actions can be taken to improve casting surface quality and eliminate casting defects.",
+    contract:"PRJ0029337 / SP4701-23-D-5001", pop:"11/2/2023 – 11/1/2028" },
+  { id:"CAST-014", title:"SPI — Steel Technology Advanced Research (STAR) (Ongoing)", pm:"Dean Hutchins", prog:"MANTECH/Casting", sponsor:"(No MSC listed)",
+    status:"B - Ongoing", mscs:["AVI","LM"], eps:[2],
+    desc:"Develops hybrid and Industry 4.0 manufacturing technologies along with modeling and nondestructive testing to advance predictive performance design.",
+    contract:"SP4701-22-D-0120 / SP4701-22-F-0025", pop:"2/1/2022 – 2/1/2027" },
+  { id:"SBIR-AVI-001", title:"Vertically Integrated Manufacturing Platform — B-2 Bomber", pm:"Denise Price", prog:"SBIR", sponsor:"DLA Aviation / DLA J68",
+    status:"B - Ongoing", mscs:["AVI"], eps:[2,11],
+    desc:"A&B Foundry's proposal addresses a critical gap in the defense manufacturing landscape by providing a reliable, swift, and efficient solution to the problem of sourcing non-procurable obsolescent parts for vital defense assets like the B-2 Bomber. This initiative will directly contribute to national defense by ensuring the continuous readiness and operational capability of one of the most strategically important aircraft in the U.S. arsenal.",
+    contract:"SP4701-25-C-0022", pop:"11/26/2024 – 11/25/2026" },
+  { id:"SBIR-AVI-002", title:"Vertically Integrated Manufacturing Platform — AEGIS/Navy Weapon Systems", pm:"Denise Price", prog:"SBIR", sponsor:"DLA Aviation / DLA J68",
+    status:"B - Ongoing", mscs:["AVI","LM"], eps:[2,11],
+    desc:"A&B Foundry's proposal addresses a critical gap in the defense manufacturing landscape by providing a reliable, swift, and efficient solution to the problem of sourcing non-procurable obsolescent parts for AEGIS and Navy weapon systems.",
+    contract:"SP4701-25-C-0024", pop:"12/21/2024 – 12/20/2026" },
+  { id:"SBIR-AVI-003", title:"B-2 Bomber Coupling Shear Representative Articles", pm:"Denise Price", prog:"SBIR", sponsor:"DLA Aviation / DLA J68",
+    status:"B - Ongoing", mscs:["AVI"], eps:[2],
+    desc:"Phase III — Addressing obsolete DoD weapon system part, A&B Foundry has partnered with the B-2 Bomber Division to develop Coupling Shear via reverse engineering and manufacturing.",
+    contract:"SP4701-25-C-0043", pop:"1/22/2025 – 7/22/2026" },
+  { id:"SBIR-AVI-004", title:"Enhancing Aerospace Bearing Supply Chain (B1-B Bearings)", pm:"Denise Price", prog:"SBIR", sponsor:"DLA Aviation / DLA J68",
+    status:"B - Ongoing", mscs:["AVI"], eps:[2],
+    desc:"The primary objective is to gain DLA/USAF SAR approval for eleven additional NSNs for aerospace bearings.",
+    contract:"SP4701-25-C-0030", pop:"12/30/2024 – 4/30/2026" },
+  { id:"SBIR-LM-001", title:"Navy Vacuum Pump Replacement with Improvements", pm:"Denise Price", prog:"SBIR", sponsor:"DLA Land & Maritime / DLA J68",
+    status:"B - Ongoing", mscs:["LM"], eps:[2],
+    desc:"Bascom Hunter will design and build a replacement vacuum pump specifically to meet the environmental and operational conditions required for the Navy's Sub-Surface Ballistic Nuclear Fleet's Advanced Carbon Dioxide Removal Unit.",
+    contract:"SP4701-25-C-0045", pop:"1/23/2025 – 7/22/2026" },
+  { id:"SBIR-AVI-005", title:"Engaging the Manufacturing Industrial Base — TF33 Engine TDP/SAR (Beacon)", pm:"Denise Price", prog:"SBIR", sponsor:"DLA Aviation / DLA J68",
+    status:"B - Ongoing", mscs:["AVI"], eps:[2,11],
+    desc:"Beacon Industries proposes to improve both product availability and increase competition through the development of a complete Technical Data Package (TDP) and Source Approval Request (SAR) package for TF33 turbofan engine components.",
+    contract:"SP4701-24-C-0035", pop:"4/19/2024 – 4/19/2026" },
+  { id:"SBIR-LM-002", title:"Engaging the Manufacturing Industrial Base — M1070 Wheel Hub (Beacon)", pm:"Denise Price", prog:"SBIR", sponsor:"DLA Land & Maritime / DLA J68",
+    status:"B - Ongoing", mscs:["LM"], eps:[2,11],
+    desc:"Beacon Industries proposes reverse engineering the M1070 wheel hub to improve product availability in support of the M1000 Trailer.",
+    contract:"SP4701-24-C-0060", pop:"8/28/2024 – 8/27/2026" },
+  { id:"SBIR-AVI-006", title:"Supporting USAF AFMC AFLCMC/WBZ — B2-Spirit DX Critical Obsolescence and MICAP Parts", pm:"Denise Price", prog:"SBIR", sponsor:"DLA Aviation / DLA J68",
+    status:"B - Ongoing", mscs:["AVI"], eps:[2],
+    desc:"Identified several critical and MICAP (Aircraft Mission Capable Parts) managed by DLA for the B2 Spirit platform with long lead times of approximately 1700 days. DLA seeks to expand its Small Business Manufacturer (SBM) base to address the Agency's need for qualified supply sources.",
+    contract:"SP4701-25-C-0026", pop:"12/9/2024 – 12/8/2026" },
+  { id:"SBIR-LM-003", title:"Development of SAR Packages for Salinity Cell Supporting Electronics and Monitoring Equipment (CEPEDA)", pm:"Denise Price", prog:"SBIR", sponsor:"DLA Land & Maritime / DLA J68",
+    status:"B - Ongoing", mscs:["LM"], eps:[2,11],
+    desc:"Results in the creation of multiple Technical Data Packages (TDP) and Source Approval Requests (SAR) supporting CEPEDA becoming a supplier of Navy products previously supplied by McNab.",
+    contract:"SP4701-21-C-0035", pop:"8/4/2021 – 2/13/2026" },
+  { id:"SBIR-LM-004", title:"Research and Evaluate Improvements to the Mark V Carbon Monoxide and Hydrogen Burner — Ohio/Virginia/Columbia Class Submarines", pm:"Denise Price", prog:"SBIR", sponsor:"DLA Land & Maritime / DLA J68",
+    status:"B - Ongoing", mscs:["LM"], eps:[2],
+    desc:"CEPEDA's work scope includes extensive testing of legacy catalyst, review of other catalyst technologies, and a recommendation for future design and development for the Mark V CO/H2 Burner on Ohio, Virginia, and Columbia class submarines.",
+    contract:"SP4701-24-C-0047", pop:"7/10/2024 – 1/9/2028" },
+  { id:"SBIR-LM-005", title:"I&D Fixture Development (CEPEDA)", pm:"Denise Price", prog:"SBIR", sponsor:"DLA Land & Maritime / DLA J68",
+    status:"B - Ongoing", mscs:["LM"], eps:[2],
+    desc:"Electric Boat does not have the bandwidth to deliver the fixtures for the TRF in the time required. The DLA has requested CEPEDA to fill this gap. Fixture designs are not yet design validated — designs need to be reviewed and modified, vendors identified, and manufacturing information established.",
+    contract:"SP4701-25-C-0011", pop:"12/5/2024 – 12/4/2026" },
+  { id:"SBIR-AVI-007", title:"Increased Competition through Small Business Source Approval for Limited Source NSNs (DAMPERS, ES3)", pm:"Denise Price", prog:"SBIR", sponsor:"DLA Aviation / DLA J68",
+    status:"B - Ongoing", mscs:["AVI"], eps:[2,11],
+    desc:"ES3 developed and demonstrated a streamlined process that provided quick development of TDPs required for alternative sources of DoD components. This second Phase II effort expands the RE, TDP and SAR process to include additional parts under immediate need.",
+    contract:"SP4701-22-C-0046", pop:"4/27/2022 – 4/28/2026" },
+  { id:"SBIR-AVI-008", title:"F-16 Main Fuel Bladder (PN 16VB004001)", pm:"Denise Price", prog:"SBIR", sponsor:"DLA Aviation / DLA J68",
+    status:"B - Ongoing", mscs:["AVI"], eps:[2],
+    desc:"The objective is to certify and manufacture fuel tank with O.E.M. part number 16VB004001 by showing compliance with requirements in MIL-DTL-6396F for a 'TYPE II, CLASS A' fuel cell and deliver manufactured tanks starting with the first article inspection (FAI).",
+    contract:"SP4701-22-C-0111", pop:"9/23/2022 – 7/31/2026" },
+  { id:"SBIR-LM-006", title:"Bradley Reverse Engineering to Procurement Source (Intellisense)", pm:"Denise Price", prog:"SBIR", sponsor:"DLA Land & Maritime / DLA J68",
+    status:"B - Ongoing", mscs:["LM"], eps:[2,11],
+    desc:"Intellisense proposes to reverse engineer the 5855-01-588-5668 Wired Housing Assembly to improve product availability and increase competition for the Bradley Fighting Vehicle.",
+    contract:"SP4701-25-C-0021", pop:"12/2/2024 – 12/1/2026" },
+  { id:"SBIR-LM-007", title:"Paladin A6 Computer Unit Procurement (Intellisense)", pm:"Denise Price", prog:"SBIR", sponsor:"DLA Land & Maritime / DLA J68",
+    status:"B - Ongoing", mscs:["LM"], eps:[2,11],
+    desc:"Intellisense proposes the Paladin A6 Computer Unit Procurement to reverse engineer the obsolete Paladin Digital Computer Unit, ensuring future procurement, servicing, and reduced costs.",
+    contract:"SB4701-25-C-0047", pop:"3/13/2025 – 3/12/2027" },
+  { id:"SBIR-AVI-009", title:"Qualification of Aircraft Current Transformer Assembly and GMMP Motor", pm:"Denise Price", prog:"SBIR", sponsor:"DLA Aviation / DLA J68",
+    status:"B - Ongoing", mscs:["AVI"], eps:[2,11],
+    desc:"Designs, develops and delivers a manufacturable current transformer to replace the obsolete legacy transformer currently in use in the B-52. Also addresses Reverse Engineering of GMMP Motor Part 169-100048.",
+    contract:"SP4701-22-C-0088", pop:"8/11/2022 – 10/5/2026" },
+  { id:"SBIR-AVI-010", title:"Qualification of Aircraft Accelerometer NSN 6610-00-151-6684 & Torque Motor NSN 6105-01-326-8652", pm:"Denise Price", prog:"SBIR", sponsor:"DLA Aviation / DLA J68",
+    status:"B - Ongoing", mscs:["AVI"], eps:[2,11],
+    desc:"Continues the design and qualification efforts for a single-axis accelerometer and performs detailed design and qualification activities for a Torque Motor. Kaney will utilize in-house manufacturing and analysis capabilities to produce drawings and manufacturing/qualification plans.",
+    contract:"SP4701-23-C-0046", pop:"8/22/2023 – 8/10/2026" },
+  { id:"SBIR-AVI-011", title:"KIHOMAC — C-5 Galaxy Structural and Wiring Assemblies", pm:"Denise Price", prog:"SBIR", sponsor:"DLA Aviation / DLA J68",
+    status:"B - Ongoing", mscs:["AVI"], eps:[2,11],
+    desc:"KIHOMAC will work with DLA, assigned Engineering Support Activities (ESAs), and C-5 subject matter experts to complete and deliver a Category III Source Approval Request (SAR) package in accordance with DLA requirements.",
+    contract:"SP4701-25-C-0016", pop:"12/1/2024 – 11/30/2026" },
+  { id:"SBIR-AVI-012", title:"Source Development and Qualification Testing of C-5 Duct Assemblies (Mentis Sciences)", pm:"Denise Price", prog:"SBIR", sponsor:"DLA Aviation / DLA J68",
+    status:"B - Ongoing", mscs:["AVI"], eps:[2,11],
+    desc:"Mentis proposes a qualification effort for Bleed Air Ducting for the C-5 Galaxy Air Vehicle to identify competent and qualified domestic suppliers for mission-critical items that are becoming increasingly scarce.",
+    contract:"SP4701-23-C-0069", pop:"9/19/2023 – 6/4/2026" },
+  { id:"SBIR-AVI-013", title:"Multiple NSNs for B-1B Platform (NES)", pm:"Denise Price", prog:"SBIR", sponsor:"DLA Aviation / DLA J68",
+    status:"B - Ongoing", mscs:["AVI"], eps:[2,11],
+    desc:"NES will develop the technical specifications and manufacturing plan to support production of six distinct NIINs related to the B-1 Platform. Addresses critical weapon system components that are single sourced or limited in source.",
+    contract:"SP4701-25-C-0012", pop:"1/22/2025 – 1/21/2027" },
+  { id:"SBIR-AVI-014", title:"Reverse Engineering of Limited Source Items for Source Approval Requests for TF33 Engine (Parts Life)", pm:"Denise Price", prog:"SBIR", sponsor:"DLA Aviation / DLA J68",
+    status:"B - Ongoing", mscs:["AVI"], eps:[2,11],
+    desc:"Parts Life proposes to improve product availability and increase competition through the development of Source Approval with government-provided technical data or sample through PLI Reverse Engineering (RE), and SAR Process for 20 NSNs/PNs for the TF33 engine.",
+    contract:"SP4701-23-C-0065", pop:"9/8/2023 – 3/6/2026" },
+  { id:"SBIR-AVI-015", title:"Expanded Re-engineering, TDP, and Prototype Program for DLA Components (TF34 and Other Engines)", pm:"Denise Price", prog:"SBIR", sponsor:"DLA Aviation / DLA J68",
+    status:"B - Ongoing", mscs:["AVI"], eps:[2,11],
+    desc:"Proven reverse engineering methods were applied to generate a TDP for the fuel oil cooler (FOC) for the TF34 and other engines. This follow-on Phase II expands the effort to include fuel control housings identified by the Air Force.",
+    contract:"SP4701-23-C-0042", pop:"7/28/2023 – 1/26/2026" },
+  { id:"SBIR-LM-008", title:"Develop and Demonstrate Improved Transparent Armor for Army Systems (Surmet)", pm:"Denise Price", prog:"SBIR", sponsor:"DLA Land & Maritime / DLA J68",
+    status:"B - Ongoing", mscs:["LM"], eps:[2],
+    desc:"Surmet's lightweight, thin, and field durable transparent armor solution will lead to substantial systems level benefits in terms of improved performance, increased payload/fuel, reduced down-time and reduced repair/maintenance cost.",
+    contract:"SP4701-25-C-0019", pop:"12/4/2024 – 12/3/2026" },
+  { id:"SDD-001", title:"SBIR Phase III Inventory Management — Dirac Solutions (Prime), LocatorX, CGI", pm:"Danille Williams", prog:"LOG R&D/SDD", sponsor:"(SP contract)",
+    status:"B - Ongoing", mscs:["DIST"], eps:[3,12,16],
+    desc:"DLA lacks total inventory management of the items stowed in Distribution Warehouses which makes it difficult to obtain timely and accurate information such as status of yard inventory. Uses passive RFID and Bluetooth Low Energy (BLE) to account for inventory such as Tanks, Weapons, Hazardous Materials, and General-Purpose stock.",
+    contract:"SP4701-24-C-065", pop:"9/25/2024 – 3/25/2026" },
+];
+
+// ═══════════════════════════════════════════════
+// MAPPING HELPERS
+// ═══════════════════════════════════════════════
+function getSBIRForEpsMsc(epsNum, mscKey) {
+  const eps = EPS[epsNum-1];
+  if (!eps.sbirIds || !eps.sbirIds.length) return [];
+  return eps.sbirIds.filter(id => {
+    const s = SBIR[id];
+    return s && s.mscs.includes(mscKey);
+  }).map(id => SBIR[id]);
+}
+
+function getProjectsForEpsMsc(epsNum, mscKey) {
+  return PROJECTS.filter(p => p.eps.includes(epsNum) && p.mscs.includes(mscKey));
+}
+
+function getSBIRForEps(epsNum) {
+  const eps = EPS[epsNum-1];
+  if (!eps.sbirIds) return [];
+  return eps.sbirIds.map(id => SBIR[id]).filter(Boolean);
+}
+
+function getProjectsForEps(epsNum) {
+  return PROJECTS.filter(p => p.eps.includes(epsNum));
+}
+
+function getSBIRForMsc(mscKey) {
+  return Object.values(SBIR).filter(s => s.mscs.includes(mscKey));
+}
+
+function getProjectsForMsc(mscKey) {
+  return PROJECTS.filter(p => p.mscs.includes(mscKey));
+}
+
+// ═══════════════════════════════════════════════
+// RENDER HELPERS
+// ═══════════════════════════════════════════════
+function cellBg(hasEps, hasSbir, hasAct, rowIdx) {
+  if (hasEps && hasSbir) return 'bg-both';
+  if (hasEps) return 'bg-eps';
+  if (hasSbir) return 'bg-sbir';
+  if (hasAct) return 'bg-act';
+  return rowIdx % 2 === 0 ? 'bg-none-odd' : 'bg-none-even';
+}
+
+function renderMarkers(hasEps, hasSbir, hasAct) {
+  let h = '';
+  if (hasEps)  h += '<div class="cell-circle" title="EPS use cases documented"></div>';
+  if (hasSbir) h += '<div class="cell-square" title="SBIR topic targets this intersection"></div>';
+  if (hasAct)  h += '<div class="cell-diamond" title="Active R&D project at this intersection"></div>';
+  if (!hasEps && !hasSbir && !hasAct) h += '<span class="cell-empty">—</span>';
+  return h;
+}
+
+function renderSBIRItems(items) {
+  if (!items.length) return '<div class="empty-msg">No SBIR topics map to this intersection in FY26 Release 2.</div>';
+  return '<div class="item-list">' + items.map(s => `
+    <div class="item-card" onclick="toggleCard(this)">
+      <div class="item-card-head">
+        <span class="item-id">${s.id}</span>
+        <span class="item-title">${s.title}</span>
+        <span class="expand-arrow">▼</span>
+      </div>
+      <div class="item-body">
+        <p>${s.desc}</p>
+        <div style="margin-top:14px">
+          <strong style="font-size:0.82rem;color:var(--navy)">Phase I:</strong>
+          <p style="margin-top:4px">${s.phase1}</p>
+        </div>
+        <div style="margin-top:10px">
+          <strong style="font-size:0.82rem;color:var(--navy)">Phase II:</strong>
+          <p style="margin-top:4px">${s.phase2}</p>
+        </div>
+        <div class="item-meta">
+          <span class="meta-tag"><b>Technology Area:</b> ${s.area}</span>
+          <span class="meta-tag"><b>Cost/Duration:</b> ${s.cost}</span>
+          <span class="meta-tag"><b>Keywords:</b> ${s.keywords}</span>
+        </div>
+      </div>
+    </div>`).join('') + '</div>';
+}
+
+function renderProjectItems(items) {
+  if (!items.length) return '<div class="empty-msg">No active R&D projects map to this intersection.</div>';
+  return '<div class="item-list">' + items.map(p => `
+    <div class="item-card" onclick="toggleCard(this)">
+      <div class="item-card-head">
+        <span class="item-id">${p.id}</span>
+        <span class="item-title">${p.title}</span>
+        <span class="expand-arrow">▼</span>
+      </div>
+      <div class="item-body">
+        <p>${p.desc}</p>
+        <div class="item-meta">
+          <span class="meta-tag"><b>PM:</b> ${p.pm}</span>
+          <span class="meta-tag"><b>Program:</b> ${p.prog}</span>
+          <span class="meta-tag"><b>Sponsor:</b> ${p.sponsor}</span>
+          <span class="meta-tag"><b>Status:</b> ${p.status}</span>
+          <span class="meta-tag"><b>Contract:</b> ${p.contract}</span>
+          <span class="meta-tag"><b>PoP:</b> ${p.pop}</span>
+        </div>
+      </div>
+    </div>`).join('') + '</div>';
+}
+
+function renderSubProblems(eps) {
+  return eps.subs.map(sp => `
+    <div class="sub-problem-item">
+      <span class="sp-num">${sp.id}</span>
+      <div class="sp-text"><span class="sp-name">${sp.name}</span>${sp.text}</div>
+    </div>`).join('');
+}
+
+function countBadge(n, type) {
+  if (n === 0) return `<span class="sec-badge badge-none">None</span>`;
+  const cls = type === 'eps' ? 'badge-eps' : type === 'sbir' ? 'badge-sbir' : 'badge-active';
+  return `<span class="sec-badge ${cls}">${n} item${n!==1?'s':''}</span>`;
+}
+
+function toggleCard(el) {
+  el.classList.toggle('expanded');
+}
+
+// ═══════════════════════════════════════════════
+// BUILD MATRIX
+// ═══════════════════════════════════════════════
+function buildMatrix() {
+  const thead = document.getElementById('matrix-thead');
+  const tbody = document.getElementById('matrix-tbody');
+
+  // Header
+  let th = '<tr><th class="corner">Enterprise Problem Statement</th>';
+  MSC.forEach(m => {
+    th += `<th class="msc-hdr" onclick="showMSCDetail('${m.key}')" title="Click for ${m.label} details">${m.label.replace(' & ','<br>&<br>')}</th>`;
+  });
+  th += '</tr>';
+  thead.innerHTML = th;
+
+  // Rows
+  let tb = '';
+  EPS.forEach((eps, ri) => {
+    const sbirTag = eps.sbirIds && eps.sbirIds.length
+      ? `<span class="eps-sbir-tag">${eps.sbirIds.join(', ')}</span>` : '';
+
+    tb += `<tr>
+      <td class="eps-label-cell" onclick="showEPSDetail(${eps.num})">
+        <span class="eps-num">${eps.num}</span><span class="eps-name">${eps.name}</span>${sbirTag}
+      </td>`;
+
+    MSC.forEach((msc, ci) => {
+      const hasEps  = eps.epsMscs[ci] === 1;
+      const hasSbir = eps.sbirMscs[ci] === 1;
+      const hasAct  = eps.actMscs[ci] === 1;
+      const bg = cellBg(hasEps, hasSbir, hasAct, ri);
+      tb += `<td class="data-cell ${bg}" onclick="showCellDetail(${eps.num},'${msc.key}')">
+        <div class="cell-inner">${renderMarkers(hasEps, hasSbir, hasAct)}</div>
+      </td>`;
+    });
+    tb += '</tr>';
+  });
+  tbody.innerHTML = tb;
+}
+
+// ═══════════════════════════════════════════════
+// DETAIL VIEWS
+// ═══════════════════════════════════════════════
+function showView(id) {
+  document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  window.scrollTo(0,0);
+}
+
+function goHome() {
+  document.getElementById('breadcrumb').innerHTML = '';
+  showView('view-home');
+}
+
+function showCellDetail(epsNum, mscKey) {
+  const eps = EPS[epsNum - 1];
+  const msc = MSC.find(m => m.key === mscKey);
+  const mscIdx = MSC.indexOf(msc);
+
+  const hasEps  = eps.epsMscs[mscIdx] === 1;
+  const hasSbir = eps.sbirMscs[mscIdx] === 1;
+  const hasAct  = eps.actMscs[mscIdx] === 1;
+
+  const sbirItems    = getSBIRForEpsMsc(epsNum, mscKey);
+  const projectItems = getProjectsForEpsMsc(epsNum, mscKey);
+
+  document.getElementById('breadcrumb').innerHTML =
+    `EPS ${eps.num} <span>→ ${msc.label}</span>`;
+
+  const header = document.getElementById('detail-header');
+  header.innerHTML = `
+    <div class="context-tag">Intersection Detail</div>
+    <h2>EPS ${eps.num}: ${eps.name} × ${msc.label}</h2>
+    <p class="subtitle">${msc.desc}</p>`;
+
+  const grid = document.getElementById('detail-grid');
+  grid.innerHTML = `
+    <div class="sec-card">
+      <div class="sec-card-header">
+        <div class="leg-circle"></div>
+        <h3>Enterprise Problem Statement ${eps.num}</h3>
+        ${hasEps ? `<span class="sec-badge badge-eps">Use cases documented for ${msc.label}</span>` : `<span class="sec-badge badge-none">No MSC-specific use cases</span>`}
+      </div>
+      <div class="sec-card-body">
+        <p class="eps-desc">${eps.desc}</p>
+        <div class="sub-problems">
+          <h4>Sub-Problem Statements</h4>
+          ${renderSubProblems(eps)}
+        </div>
+      </div>
+    </div>
+
+    <div class="sec-card">
+      <div class="sec-card-header">
+        <div class="leg-square"></div>
+        <h3>SBIR / STTR Topics — FY26 Release 2</h3>
+        ${countBadge(sbirItems.length,'sbir')}
+      </div>
+      <div class="sec-card-body">
+        ${renderSBIRItems(sbirItems)}
+      </div>
+    </div>
+
+    <div class="sec-card">
+      <div class="sec-card-header">
+        <div class="leg-diamond"></div>
+        <h3>Active R&D Projects</h3>
+        ${countBadge(projectItems.length,'active')}
+      </div>
+      <div class="sec-card-body">
+        ${renderProjectItems(projectItems)}
+      </div>
+    </div>`;
+
+  showView('view-detail');
+}
+
+function showEPSDetail(epsNum) {
+  const eps = EPS[epsNum - 1];
+  const sbirItems    = getSBIRForEps(epsNum);
+  const projectItems = getProjectsForEps(epsNum);
+
+  document.getElementById('breadcrumb').innerHTML = `<span>EPS ${eps.num}: ${eps.name}</span>`;
+
+  const header = document.getElementById('detail-header');
+  header.innerHTML = `
+    <div class="context-tag">Enterprise Problem Statement ${eps.num}</div>
+    <h2>${eps.name}</h2>
+    <p class="subtitle">All SBIR topics and active projects mapped to this problem statement, across all MSCs.</p>`;
+
+  // MSC coverage summary
+  const mscCoverage = MSC.map((m, i) => {
+    const hasEps  = eps.epsMscs[i] === 1;
+    const hasSbir = eps.sbirMscs[i] === 1;
+    const hasAct  = eps.actMscs[i] === 1;
+    if (!hasEps && !hasSbir && !hasAct) return '';
+    const tags = [];
+    if (hasEps) tags.push(`<span class="sec-badge badge-eps">EPS</span>`);
+    if (hasSbir) tags.push(`<span class="sec-badge badge-sbir">SBIR</span>`);
+    if (hasAct) tags.push(`<span class="sec-badge badge-active">Active</span>`);
+    return `<div style="display:flex;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid var(--border)">
+      <span style="font-weight:600;font-size:0.88rem;min-width:140px">${m.label}</span>
+      <div style="display:flex;gap:6px">${tags.join('')}</div>
+    </div>`;
+  }).filter(Boolean).join('');
+
+  const grid = document.getElementById('detail-grid');
+  grid.innerHTML = `
+    <div class="sec-card">
+      <div class="sec-card-header">
+        <div class="leg-circle"></div>
+        <h3>Problem Statement Description</h3>
+      </div>
+      <div class="sec-card-body">
+        <p class="eps-desc">${eps.desc}</p>
+        <div class="sub-problems" style="margin-top:16px">
+          <h4>Sub-Problem Statements</h4>
+          ${renderSubProblems(eps)}
+        </div>
+      </div>
+    </div>
+
+    ${mscCoverage ? `<div class="sec-card">
+      <div class="sec-card-header"><h3>MSC Coverage Summary</h3></div>
+      <div class="sec-card-body">${mscCoverage}</div>
+    </div>` : ''}
+
+    <div class="sec-card">
+      <div class="sec-card-header">
+        <div class="leg-square"></div>
+        <h3>All SBIR / STTR Topics — FY26 Release 2</h3>
+        ${countBadge(sbirItems.length,'sbir')}
+      </div>
+      <div class="sec-card-body">
+        ${renderSBIRItems(sbirItems)}
+      </div>
+    </div>
+
+    <div class="sec-card">
+      <div class="sec-card-header">
+        <div class="leg-diamond"></div>
+        <h3>All Active R&D Projects</h3>
+        ${countBadge(projectItems.length,'active')}
+      </div>
+      <div class="sec-card-body">
+        ${renderProjectItems(projectItems)}
+      </div>
+    </div>`;
+
+  showView('view-detail');
+}
+
+function showMSCDetail(mscKey) {
+  const msc = MSC.find(m => m.key === mscKey);
+  const sbirItems    = getSBIRForMsc(mscKey);
+  const projectItems = getProjectsForMsc(mscKey);
+
+  document.getElementById('breadcrumb').innerHTML = `<span>${msc.label}</span>`;
+
+  const header = document.getElementById('detail-header');
+  header.innerHTML = `
+    <div class="context-tag">Major Subordinate Command</div>
+    <h2>DLA ${msc.label}</h2>
+    <p class="subtitle">${msc.desc}</p>`;
+
+  // EPS coverage for this MSC
+  const epsRows = EPS.map(eps => {
+    const idx = MSC.indexOf(msc);
+    const hasEps  = eps.epsMscs[idx] === 1;
+    const hasSbir = eps.sbirMscs[idx] === 1;
+    const hasAct  = eps.actMscs[idx] === 1;
+    if (!hasEps && !hasSbir && !hasAct) return '';
+    const tags = [];
+    if (hasEps) tags.push(`<span class="sec-badge badge-eps">EPS</span>`);
+    if (hasSbir) tags.push(`<span class="sec-badge badge-sbir">SBIR</span>`);
+    if (hasAct) tags.push(`<span class="sec-badge badge-active">Active</span>`);
+    return `<div style="display:flex;align-items:flex-start;gap:10px;padding:8px 0;border-bottom:1px solid var(--border);cursor:pointer"
+      onclick="showCellDetail(${eps.num},'${mscKey}')">
+      <span class="eps-num" style="margin-top:2px">${eps.num}</span>
+      <span style="font-weight:500;font-size:0.88rem;flex:1">${eps.name}</span>
+      <div style="display:flex;gap:6px;flex-shrink:0">${tags.join('')}</div>
+    </div>`;
+  }).filter(Boolean).join('');
+
+  const grid = document.getElementById('detail-grid');
+  grid.innerHTML = `
+    ${epsRows ? `<div class="sec-card">
+      <div class="sec-card-header"><h3>EPS Coverage for ${msc.label}</h3>
+        <span style="font-size:0.78rem;color:var(--text3)">Click a row to drill into that intersection</span>
+      </div>
+      <div class="sec-card-body">${epsRows}</div>
+    </div>` : `<div class="sec-card"><div class="sec-card-body"><div class="empty-msg">No EPS coverage documented for this MSC.</div></div></div>`}
+
+    <div class="sec-card">
+      <div class="sec-card-header">
+        <div class="leg-square"></div>
+        <h3>SBIR / STTR Topics — FY26 Release 2</h3>
+        ${countBadge(sbirItems.length,'sbir')}
+      </div>
+      <div class="sec-card-body">
+        ${renderSBIRItems(sbirItems)}
+      </div>
+    </div>
+
+    <div class="sec-card">
+      <div class="sec-card-header">
+        <div class="leg-diamond"></div>
+        <h3>Active R&D Projects</h3>
+        ${countBadge(projectItems.length,'active')}
+      </div>
+      <div class="sec-card-body">
+        ${renderProjectItems(projectItems)}
+      </div>
+    </div>`;
+
+  showView('view-detail');
+}
+
+// ═══════════════════════════════════════════════
+// INIT
+// ═══════════════════════════════════════════════
+buildMatrix();
+</script>
+</body>
+</html>
